@@ -1,0 +1,2439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Osmi Lab — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+
+  <!--
+    FIRESTORE SECURITY RULES NOTE:
+    For this dashboard to work without login, your Firestore rules must allow
+    public reads. In Firebase Console → Firestore → Rules, temporarily set:
+      allow read: if true;
+    Or you can use Firebase Auth with a service account for a private dashboard.
+  -->
+
+  <style>
+    :root {
+      --bg:        #F5F0E8;
+      --card-bg:   #FFFFFF;
+      --dark-bg:   #2C2C2C;
+      --gold:      #C9963A;
+      --gold-dim:  rgba(201,150,58,0.14);
+      --gold-faint:rgba(201,150,58,0.07);
+      --text:      #2C2C2C;
+      --muted:     #8A8070;
+      --border:    rgba(44,44,44,0.09);
+      --correct:   #4CAF50;
+      --wrong:     #E57373;
+      --radius:    14px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Jost', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Header ────────────────────────────────────────────────────────────────── */
+    .header {
+      background: var(--dark-bg);
+      padding: 18px 40px;
+      display: flex;
+      align-items: center;
+      gap: 0;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .header-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      color: var(--gold);
+      letter-spacing: 3.5px;
+      font-weight: 500;
+    }
+    .header-live {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: rgba(201,150,58,0.5);
+    }
+    .live-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--correct);
+      animation: blink 2.2s ease-in-out infinite;
+    }
+    @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.2} }
+
+    /* ── Stats bar ─────────────────────────────────────────────────────────────── */
+    .stats-bar {
+      background: var(--dark-bg);
+      padding: 0 40px 22px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .stat {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(201,150,58,0.18);
+      border-radius: 12px;
+      padding: 14px 18px;
+    }
+    .stat-lbl {
+      font-size: 9px;
+      letter-spacing: 1.8px;
+      color: rgba(201,150,58,0.55);
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 7px;
+    }
+    .stat-val {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 30px;
+      color: var(--gold);
+      font-weight: 500;
+      line-height: 1;
+    }
+    .stat-sub {
+      font-size: 11px;
+      color: rgba(201,150,58,0.4);
+      margin-top: 4px;
+    }
+
+    /* ── Controls ──────────────────────────────────────────────────────────────── */
+    .controls {
+      padding: 18px 40px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+    }
+    .search-wrap {
+      flex: 1;
+      position: relative;
+    }
+    .search-icon {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      font-size: 17px;
+      pointer-events: none;
+      line-height: 1;
+    }
+    input[type="text"],
+    input[type="date"],
+    select {
+      font-family: 'Jost', sans-serif;
+      font-size: 13px;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      color: var(--text);
+      padding: 9px 13px;
+      outline: none;
+      transition: border-color 0.18s;
+      appearance: none;
+    }
+    input[type="text"] { width: 100%; padding-left: 36px; }
+    input[type="text"]:focus,
+    input[type="date"]:focus,
+    select:focus { border-color: var(--gold); }
+    select { cursor: pointer; padding-right: 28px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238A8070'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; }
+    .btn-clear {
+      font-family: 'Jost', sans-serif;
+      font-size: 12px;
+      color: var(--muted);
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 16px;
+      cursor: pointer;
+      transition: border-color 0.18s, color 0.18s;
+      white-space: nowrap;
+    }
+    .btn-clear:hover { border-color: var(--gold); color: var(--gold); }
+    .btn-delete-test {
+      font-family: 'Jost', sans-serif;
+      font-size: 12px;
+      color: var(--wrong);
+      background: white;
+      border: 1px solid rgba(229,115,115,0.35);
+      border-radius: 9px;
+      padding: 9px 16px;
+      cursor: pointer;
+      transition: border-color 0.18s, background 0.18s, color 0.18s;
+      white-space: nowrap;
+    }
+    .btn-delete-test:hover { border-color: var(--wrong); background: rgba(229,115,115,0.06); }
+    .btn-delete-test:disabled { opacity: 0.45; cursor: default; }
+
+    /* ── Result count ──────────────────────────────────────────────────────────── */
+    .result-count {
+      padding: 10px 40px 4px;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+    }
+
+    /* ── Session list ──────────────────────────────────────────────────────────── */
+    .sessions {
+      padding: 10px 40px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .placeholder {
+      text-align: center;
+      padding: 80px 40px;
+      color: var(--muted);
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px;
+      font-style: italic;
+    }
+
+    /* ── Session card ──────────────────────────────────────────────────────────── */
+    .s-card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      transition: box-shadow 0.2s, border-color 0.2s;
+    }
+    .s-card:hover { box-shadow: 0 3px 18px rgba(0,0,0,0.07); }
+    .s-card.finished { border-color: rgba(76,175,80,0.25); }
+
+    .s-header {
+      display: flex;
+      align-items: center;
+      padding: 15px 22px;
+      cursor: pointer;
+      gap: 14px;
+      user-select: none;
+      transition: background 0.15s;
+    }
+    .s-header:hover { background: var(--gold-faint); }
+
+    .s-hdr-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 13px;
+      line-height: 1;
+      padding: 5px 8px;
+      cursor: pointer;
+      color: var(--muted);
+      flex-shrink: 0;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    .s-hdr-btn:hover { background: var(--gold-dim); border-color: rgba(201,150,58,0.4); }
+    .s-hdr-del:hover { background: rgba(229,115,115,0.15); border-color: rgba(229,115,115,0.5); }
+
+    .s-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 19px;
+      font-weight: 500;
+      white-space: nowrap;
+      min-width: 150px;
+    }
+    .s-perfume {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 16px;
+      color: var(--gold);
+      font-style: italic;
+      flex: 1;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .s-perfume.empty::before { content: '—'; color: var(--muted); font-style: normal; font-size:14px; }
+    .s-date {
+      font-size: 12px;
+      color: var(--muted);
+      white-space: nowrap;
+      min-width: 90px;
+    }
+    .s-base {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      padding: 3px 10px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+    .base-lemale      { background: rgba(60,80,160,0.09); color: #3C508C; }
+    .base-4160        { background: var(--gold-dim); color: var(--gold); }
+    .base-none        { background: rgba(0,0,0,0.05); color: var(--muted); }
+    .s-badges { display: flex; gap: 5px; align-items: center; }
+    .badge {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      letter-spacing: 0.4px;
+      white-space: nowrap;
+    }
+    .bdg-done   { background: rgba(76,175,80,0.11); color: var(--correct); }
+    .bdg-email  { background: var(--gold-dim); color: var(--gold); }
+    .s-arrow {
+      color: var(--muted);
+      font-size: 16px;
+      transition: transform 0.22s ease;
+      flex-shrink: 0;
+      margin-left: 4px;
+    }
+    .s-card.open .s-arrow { transform: rotate(180deg); }
+
+    /* ── Expanded body ─────────────────────────────────────────────────────────── */
+    .s-body {
+      display: none;
+      border-top: 1px solid var(--border);
+    }
+    .s-card.open .s-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .panel {
+      padding: 22px 24px;
+    }
+    .panel + .panel {
+      border-left: 1px solid var(--border);
+    }
+    .panel-lbl {
+      font-size: 9px;
+      letter-spacing: 1.8px;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .panel-lbl + .panel-lbl { margin-top: 20px; }
+
+    /* ── Formula table ─────────────────────────────────────────────────────────── */
+    .f-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-bottom: 14px;
+      font-size: 13px;
+    }
+    .f-table th {
+      text-align: left;
+      font-size: 9px;
+      letter-spacing: 1.2px;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .f-table th:not(:first-child) { text-align: right; }
+    .f-table td {
+      padding: 6px 0;
+      border-bottom: 1px solid rgba(0,0,0,0.035);
+      vertical-align: middle;
+    }
+    .f-table td:not(:first-child) { text-align: right; }
+    .f-g  { color: var(--muted); font-size: 12px; }
+    .f-pct{ color: var(--gold); font-weight: 500; }
+    .f-table tfoot td {
+      font-weight: 600;
+      border-top: 1px solid var(--border);
+      border-bottom: none;
+      padding-top: 9px;
+    }
+    .no-data {
+      font-size: 12px;
+      color: var(--muted);
+      font-style: italic;
+      padding: 4px 0;
+    }
+    .formula-note {
+      font-size: 10px;
+      color: var(--muted);
+      font-style: italic;
+      margin-bottom: 8px;
+    }
+
+    /* ── Formula edit controls ─────────────────────────────────────────────────── */
+    .f-input {
+      font-family: 'Jost', sans-serif;
+      font-size: 12px;
+      width: 68px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 3px 6px;
+      text-align: right;
+      background: white;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .f-input:focus { border-color: var(--gold); }
+    .f-remove {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 15px;
+      padding: 0 3px;
+      line-height: 1;
+      transition: color 0.15s;
+    }
+    .f-remove:hover { color: var(--wrong); }
+    .f-add-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .f-add-select {
+      font-family: 'Jost', sans-serif;
+      font-size: 12px;
+      flex: 1;
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      background: white;
+      color: var(--text);
+      outline: none;
+      appearance: none;
+      transition: border-color 0.15s;
+    }
+    .f-add-custom {
+      font-family: 'Jost', sans-serif;
+      font-size: 12px;
+      width: 110px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 8px;
+      background: white;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .f-add-grams {
+      font-family: 'Jost', sans-serif;
+      font-size: 12px;
+      width: 68px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 6px;
+      text-align: right;
+      background: white;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .f-add-select:focus, .f-add-custom:focus, .f-add-grams:focus { border-color: var(--gold); }
+    .btn-add-row {
+      font-family: 'Jost', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--gold);
+      background: var(--gold-dim);
+      border: 1px solid rgba(201,150,58,0.3);
+      border-radius: 6px;
+      padding: 5px 12px;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+    .btn-add-row:hover { background: rgba(201,150,58,0.28); }
+    .btn-edit-formula {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: 'Jost', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 14px;
+      cursor: pointer;
+      transition: border-color 0.18s, color 0.18s;
+    }
+    .btn-edit-formula:hover { border-color: var(--gold); color: var(--gold); }
+    .btn-save-formula {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: 'Jost', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--dark-bg);
+      background: var(--gold);
+      border: none;
+      border-radius: 8px;
+      padding: 7px 16px;
+      cursor: pointer;
+      transition: opacity 0.18s;
+    }
+    .btn-save-formula:hover { opacity: 0.85; }
+    .btn-save-formula:disabled { opacity: 0.5; cursor: default; }
+    .btn-cancel-formula {
+      display: inline-flex;
+      font-family: 'Jost', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--muted);
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 14px;
+      cursor: pointer;
+      transition: border-color 0.18s, color 0.18s;
+    }
+    .btn-cancel-formula:hover { border-color: var(--wrong); color: var(--wrong); }
+
+    /* ── Copy button ───────────────────────────────────────────────────────────── */
+    .btn-copy {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'Jost', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--dark-bg);
+      background: var(--gold);
+      border: none;
+      border-radius: 8px;
+      padding: 8px 18px;
+      cursor: pointer;
+      transition: opacity 0.18s, background 0.18s;
+    }
+    .btn-copy:hover { opacity: 0.88; }
+    .btn-copy.copied { background: var(--correct); color: white; }
+
+    /* ── Send email section (inside card) ─────────────────────────────────────── */
+    .send-email-box {
+      margin-top: 14px;
+      background: var(--gold-faint);
+      border: 1px solid rgba(201,150,58,0.18);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .send-email-label {
+      font-size: 9px;
+      font-weight: 700;
+      letter-spacing: 1.6px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+    .send-email-row {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+    }
+    .send-email-input {
+      font-family: 'Jost', sans-serif;
+      font-size: 12px;
+      flex: 1;
+      min-width: 0;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 10px;
+      background: white;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .send-email-input:focus { border-color: var(--gold); }
+    .btn-resend {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: 'Jost', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--dark-bg);
+      background: var(--gold);
+      border: none;
+      border-radius: 7px;
+      padding: 6px 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: opacity 0.18s;
+    }
+    .btn-resend:hover { opacity: 0.85; }
+    .btn-resend:disabled { opacity: 0.5; cursor: default; }
+    .send-email-status { font-size: 11px; margin-top: 6px; }
+
+    /* ── Insights (right panel) ────────────────────────────────────────────────── */
+    .mat-row, .col-row, .acc-row {
+      display: flex;
+      align-items: center;
+      padding: 5px 0;
+      font-size: 13px;
+      border-bottom: 1px solid rgba(0,0,0,0.035);
+      gap: 10px;
+    }
+    .mat-name { flex: 1; }
+    .stars-gold { color: var(--gold); letter-spacing: 1px; font-size: 13px; }
+    .stars-empty{ color: #D9D0C4; }
+
+    .col-swatch {
+      width: 26px; height: 26px;
+      border-radius: 6px;
+      border: 1px solid rgba(0,0,0,0.09);
+      flex-shrink: 0;
+    }
+    .col-swatch.empty { background: transparent; border: 1px dashed rgba(0,0,0,0.28); }
+    .col-empty { opacity: 0.55; }
+    .col-mat { flex: 1; }
+    .col-hex { font-size: 11px; color: var(--muted); font-family: monospace; }
+
+    .acc-name   { font-size: 11px; color: var(--muted); min-width: 110px; }
+    .acc-answer { flex: 1; font-weight: 500; }
+    .acc-ok     { color: var(--correct); }
+    .acc-bad    { color: var(--wrong); }
+    .acc-icon   { font-size: 15px; flex-shrink: 0; }
+
+    .email-val  { font-size: 12px; color: var(--muted); }
+
+    /* ── Merge modal ───────────────────────────────────────────────────────────── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; right: 0; bottom: 0; left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(44,44,44,0.60);
+      z-index: 9999;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--bg);
+      border-radius: 20px;
+      width: 820px;
+      max-width: 96vw;
+      height: 80vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.30);
+    }
+    .modal-head {
+      background: var(--dark-bg);
+      padding: 20px 28px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-shrink: 0;
+      border-radius: 20px 20px 0 0;
+    }
+    .modal-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      color: var(--gold);
+      font-weight: 500;
+      letter-spacing: 1px;
+    }
+    .modal-sub {
+      font-size: 12px;
+      color: rgba(201,150,58,0.5);
+      margin-top: 1px;
+    }
+    .btn-modal-close {
+      margin-left: auto;
+      background: none;
+      border: none;
+      color: rgba(255,255,255,0.4);
+      font-size: 22px;
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px 8px;
+      border-radius: 6px;
+      transition: color 0.15s, background 0.15s;
+    }
+    .btn-modal-close:hover { color: white; background: rgba(255,255,255,0.07); }
+    .modal-body {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 24px 28px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .dup-group {
+      background: white;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .dup-group-head {
+      background: var(--gold-faint);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 18px;
+      font-size: 12px;
+      color: var(--muted);
+      letter-spacing: 0.5px;
+    }
+    .dup-group-head strong {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 17px;
+      color: var(--text);
+      font-weight: 500;
+      margin-right: 6px;
+    }
+    .dup-docs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .dup-doc {
+      padding: 16px 18px;
+      font-size: 12px;
+    }
+    .dup-doc + .dup-doc { border-left: 1px solid var(--border); }
+    .dup-doc-id {
+      font-family: monospace;
+      font-size: 10px;
+      color: var(--muted);
+      margin-bottom: 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .dup-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-bottom: 10px;
+    }
+    .chip {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+      letter-spacing: 0.3px;
+    }
+    .chip-yes  { background: rgba(76,175,80,0.12);  color: #3a9c3e; }
+    .chip-no   { background: rgba(0,0,0,0.05);       color: var(--muted); }
+    .chip-gold { background: var(--gold-dim);         color: var(--gold); }
+    /* ── Tab navigation ──────────────────────────────────────────────────────── */
+    .tab-nav {
+      background: var(--dark-bg);
+      padding: 0 40px;
+      display: flex;
+      border-bottom: 2px solid rgba(255,255,255,0.05);
+    }
+    .tab-btn {
+      font-family: 'Jost', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      color: rgba(255,255,255,0.32);
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 13px 22px;
+      margin-bottom: -2px;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: color 0.18s, border-color 0.18s;
+    }
+    .tab-btn:hover { color: rgba(255,255,255,0.6); }
+    .tab-btn.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+    /* ── Statistics panel ────────────────────────────────────────────────────── */
+    .stats-panel { display: none; padding: 28px 40px 60px; }
+    .stats-panel.visible { display: block; }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 900px) { .stats-grid { grid-template-columns: 1fr; } }
+    .stats-section {
+      background: white;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 12px rgba(0,0,0,0.04);
+      padding: 22px 24px;
+      overflow: hidden;
+    }
+    .stats-section.full-w { grid-column: 1 / -1; }
+    .stats-section-title {
+      font-size: 13px;
+      letter-spacing: 1.8px;
+      color: var(--muted);
+      font-weight: 600;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    .stats-overview-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 700px) { .stats-overview-grid { grid-template-columns: repeat(2,1fr); } }
+    .stats-ov-card {
+      background: var(--bg);
+      border: 1px solid rgba(201,150,58,0.18);
+      border-radius: 12px;
+      padding: 14px 18px;
+    }
+    .chart-wrap {
+      position: relative;
+      height: 300px;
+    }
+    /* Color association swatches */
+    .color-material-block { margin-bottom: 18px; }
+    .color-material-block:last-child { margin-bottom: 0; }
+    .color-material-name {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+    .color-material-count {
+      font-size: 10px;
+      color: var(--muted);
+      margin-left: 7px;
+      font-weight: 400;
+    }
+    .color-swatch-strip { display: flex; flex-wrap: wrap; gap: 5px; }
+    .color-swatch-sq {
+      width: 28px; height: 28px;
+      border-radius: 6px;
+      border: 1px solid rgba(0,0,0,0.09);
+      flex-shrink: 0;
+    }
+    /* Accord performance bars */
+    .accord-perf-row { margin-bottom: 16px; }
+    .accord-perf-row:last-child { margin-bottom: 0; }
+    .accord-perf-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 5px;
+      font-size: 12px;
+    }
+    .accord-perf-name  { color: var(--text); font-weight: 500; }
+    .accord-perf-pct   { color: var(--correct); font-weight: 600; font-size: 13px; }
+    .accord-perf-bar-bg {
+      width: 100%; height: 10px;
+      border-radius: 5px;
+      background: rgba(229,115,115,0.22);
+      overflow: hidden;
+    }
+    .accord-perf-bar-fill {
+      height: 100%;
+      border-radius: 5px;
+      background: var(--correct);
+      transition: width 0.5s ease;
+    }
+    /* Donut legend */
+    .chart-legend {
+      display: flex; flex-wrap: wrap;
+      gap: 8px 14px;
+      margin-top: 14px;
+      justify-content: center;
+    }
+    .chart-legend-item { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text); }
+    .chart-legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+
+  <!-- ── Header ────────────────────────────────────────────────────────────────── -->
+  <header class="header">
+    <div class="header-logo">OSMI LAB — DASHBOARD</div>
+    <div class="header-live">
+      <div class="live-dot" id="live-dot" style="background:var(--muted)"></div>
+      <span id="live-label">Connecting…</span>
+    </div>
+  </header>
+
+  <!-- ── Stats ─────────────────────────────────────────────────────────────────── -->
+  <div class="stats-bar">
+    <div class="stat">
+      <div class="stat-lbl">Total Sessions</div>
+      <div class="stat-val" id="st-total">—</div>
+    </div>
+    <div class="stat">
+      <div class="stat-lbl">Emails Sent</div>
+      <div class="stat-val" id="st-emails">—</div>
+      <div class="stat-sub" id="st-emails-sub"></div>
+    </div>
+    <div class="stat">
+      <div class="stat-lbl">Most Popular Base</div>
+      <div class="stat-val" id="st-base" style="font-size:18px;padding-top:5px">—</div>
+      <div class="stat-sub" id="st-base-sub"></div>
+    </div>
+    <div class="stat">
+      <div class="stat-lbl">Most Starred Material</div>
+      <div class="stat-val" id="st-mat" style="font-size:16px;padding-top:5px;line-height:1.2">—</div>
+      <div class="stat-sub" id="st-mat-sub"></div>
+    </div>
+  </div>
+
+  <!-- ── Tab navigation ────────────────────────────────────────────────────────── -->
+  <div class="tab-nav">
+    <button class="tab-btn active" id="tab-sessions"    onclick="switchTab('sessions')">Sessions</button>
+    <button class="tab-btn"        id="tab-statistics"  onclick="switchTab('statistics')">Statistics</button>
+  </div>
+
+  <!-- ── Controls ──────────────────────────────────────────────────────────────── -->
+  <div class="controls">
+    <div class="search-wrap">
+      <span class="search-icon">&#9740;</span>
+      <input type="text" id="q-search" placeholder="Search by name or perfume…">
+    </div>
+    <input type="date" id="q-date" title="Filter by date">
+    <select id="q-base">
+      <option value="">All bases</option>
+      <option value="lemale">Le Male</option>
+      <option value="4160tuesdays">4160 Tuesdays</option>
+    </select>
+    <select id="q-status">
+      <option value="">All statuses</option>
+      <option value="finished">Finished</option>
+      <option value="email">Email sent</option>
+    </select>
+    <button class="btn-clear" id="btn-clear">✕ Clear</button>
+    <button class="btn-delete-test" id="btn-delete-test" onclick="deleteTestSessions()">🗑 Delete Tests</button>
+  </div>
+
+  <div class="result-count" id="result-count"></div>
+
+  <!-- ── Session list ───────────────────────────────────────────────────────────── -->
+  <div class="sessions" id="sessions">
+    <div class="placeholder">Connecting to Firebase…</div>
+  </div>
+
+  <!-- ── Statistics panel ──────────────────────────────────────────────────────── -->
+  <div class="stats-panel" id="stats-panel">
+    <div class="stats-grid">
+
+      <!-- Section 1: Overview cards (full width) -->
+      <div class="stats-section full-w">
+        <div class="stats-section-title">Overview</div>
+        <div class="stats-overview-grid" id="stats-overview"></div>
+      </div>
+
+      <!-- Section 2: Materials in Formulas -->
+      <div class="stats-section">
+        <div class="stats-section-title">Materials in Formulas</div>
+        <div class="chart-wrap" id="wrap-materials"><canvas id="chart-materials"></canvas></div>
+      </div>
+
+      <!-- Section 3: Average Formula Composition -->
+      <div class="stats-section">
+        <div class="stats-section-title">Average Formula Composition</div>
+        <div class="chart-wrap" style="height:260px" id="wrap-composition"><canvas id="chart-composition"></canvas></div>
+        <div class="chart-legend" id="chart-composition-legend"></div>
+      </div>
+
+      <!-- Section 4: Most Loved Materials -->
+      <div class="stats-section">
+        <div class="stats-section-title">Most Loved Materials</div>
+        <div class="chart-wrap" id="wrap-starred"><canvas id="chart-starred"></canvas></div>
+      </div>
+
+      <!-- Section 5: Color Associations -->
+      <div class="stats-section">
+        <div class="stats-section-title">Color Associations</div>
+        <div id="stats-colors"></div>
+      </div>
+
+      <!-- Section 6: Accord Results (full width) -->
+      <div class="stats-section full-w" style="max-width:640px">
+        <div class="stats-section-title">Accord Results</div>
+        <div id="stats-accords"></div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ── Error catcher (shows any JS error in the header) ──────────────────────── -->
+  <script>
+    window.onerror = function(msg, url, line, col, err) {
+      var el = document.getElementById('live-label');
+      if (el) el.textContent = '❌ JS Error (line ' + line + '): ' + msg;
+      var dot = document.getElementById('live-dot');
+      if (dot) dot.style.background = 'red';
+    };
+    window.addEventListener('unhandledrejection', function(e) {
+      var el = document.getElementById('live-label');
+      if (el) el.textContent = '❌ Promise error: ' + (e.reason?.message || String(e.reason));
+      var dot = document.getElementById('live-dot');
+      if (dot) dot.style.background = 'red';
+    });
+  </script>
+
+  <!-- ── Firebase + App logic ───────────────────────────────────────────────────── -->
+  <script type="module">
+    import { initializeApp }
+      from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import { getFirestore, collection, onSnapshot, doc, writeBatch, updateDoc, deleteDoc }
+      from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+    // ── Config ──────────────────────────────────────────────────────────────────
+    const app = initializeApp({
+      apiKey:      'AIzaSyCvyVH2waf9-XJJG9ZHF0rqJ36ko9zdMAw',
+      authDomain:  'osmi-lab.firebaseapp.com',
+      projectId:   'osmi-lab',
+    });
+    const db = getFirestore(app);
+
+    // ── Email sending — Google Apps Script → osmilabworkshop@gmail.com ───────────
+    const GAS_URL = 'https://script.google.com/macros/s/AKfycbyJpf4yWO8-uV6QBwwKqPkjtD6ZPG1zX-t1F6t2lf6OtnWPETwjMtgzmyclzApC8S_GJw/exec';
+
+    async function gasSendEmail({ to, subject, html }) {
+      await fetch(GAS_URL, {
+        method: 'POST',
+        mode:   'no-cors', // GAS doesn't return CORS headers; email still sends
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify({ to, subject, html }),
+      });
+      // no-cors returns opaque response — cannot read it, but email is delivered
+    }
+
+    // ── Accord lookup (from lib/models/session_data.dart → kAccords) ───────────
+    const ACCORDS = {
+      'Wild Strawberry': {
+        correct: 'strawberry',
+        labels:  { strawberry: 'Wild Strawberry', banana: 'Banana', apricot: 'Apricot' },
+      },
+      'Pineapple': {
+        correct: 'pineapple',
+        labels:  { pear: 'Pear', mango: 'Mango', pineapple: 'Pineapple' },
+      },
+      'Melon': {
+        correct: 'melon',
+        labels:  { blueberry: 'Blueberry', fig: 'Fig', melon: 'Melon' },
+      },
+      'Coca Cola': {
+        correct: 'cocacola',
+        labels:  { fanta: 'Fanta', cocacola: 'Coca Cola', sprite: 'Sprite' },
+      },
+    };
+
+    const BASE_LABELS = {
+      lemale:        'Le Male',
+      '4160tuesdays':'4160 Tuesdays',
+    };
+
+    // ── Dilution factors (mirrors session_data.dart → kMaterialDilutions) ───────
+    const DILUTIONS = {
+      'Safraleine':         0.01,
+      'Castoreum':          0.01,
+      'Cassis Base 435B':   0.01,
+      'Stemone':            0.01,
+      'Labdanum Abs':       0.05,
+    };
+    function dilutionOf(mat) {
+      // Known kit material → use its fixed dilution
+      if (DILUTIONS[mat] !== undefined) return DILUTIONS[mat];
+      // Custom material with % in the name, e.g. "Rose Abs 5%" → 0.05
+      const m = /(\d+(?:[.,]\d+)?)\s*%/.exec(mat);
+      if (m) {
+        const pct = parseFloat(m[1].replace(',', '.'));
+        if (pct > 0 && pct <= 100) return pct / 100;
+      }
+      return 0.10;
+    }
+
+    // ── Base formula materials — excluded from statistics ────────────────────────
+    // These are pre-loaded into every formula for each base and tell us nothing
+    // about what the customer personally chose to add.
+    const BASE_MATERIALS = new Set([
+      // Le Male base (kLeMaleBase)
+      'Dihydromyrcenol', 'Coumarin', 'A-Iso Methyl Ionone', 'Vanillin',
+      // 4160 Tuesdays base (k4160Base) — Vanillin already above
+      'Bergamot EO', 'Cedramber', 'Iso E Super',
+    ]);
+
+    function dilutionLabel(mat) {
+      const d = dilutionOf(mat);
+      // Show the actual dilution, including custom ones parsed from the name
+      const pct = d * 100;
+      return (pct % 1 === 0 ? pct.toFixed(0) : pct.toFixed(1)) + '%';
+    }
+
+    // ── All kit materials (mirrors session_data.dart → kAllMaterials) ─────────────
+    const ALL_MATS = [
+      'Bergamot EO','Ambroxan','Green Mandarin','Heliotropex','Ethyl Maltol','Veramoss','Safraleine',
+      'Phenyl Ethyl Alcohol','Cedramber','Iso E Super','Habanolide','Bacdanol',
+      'Coumarin','Vanillin','Castoreum',
+      'Cassis Base 435B','Gamma Octalactone','Cedarwood Texas EO',
+      'Methyl Anthranilate','Patchouli EO',
+    ];
+
+    // Colour materials, in the order they are always shown. = kColorMaterials in
+    // lib/models/session_data.dart (keep the two in step).
+    const COLOR_MATERIALS = ['Bergamot EO', 'Ambroxan', 'Methyl Anthranilate', 'Gamma Octalactone'];
+
+    // Compute effective-gram percentages from a grams map
+    function effectivePercentages(gramsMap) {
+      const effective = {};
+      let total = 0;
+      for (const [mat, g] of Object.entries(gramsMap)) {
+        const e = (Number(g) || 0) * dilutionOf(mat);
+        effective[mat] = e;
+        total += e;
+      }
+      if (total === 0) return {};
+      const result = {};
+      for (const [mat, e] of Object.entries(effective)) {
+        result[mat] = (e / total) * 100;
+      }
+      return result;
+    }
+
+    // ── State ───────────────────────────────────────────────────────────────────
+    let allSessions = [];
+    const openIds      = new Set(); // cards currently expanded
+    let   _activeTab   = 'sessions';
+    const _charts      = {};        // Chart.js instances — destroyed before re-create
+    const _dashFormulas = new Map(); // id → {mat: grams} — local formula edits in dashboard
+
+    // ── Firestore listener (all sessions, sorted client-side) ──────────────────
+    onSnapshot(collection(db, 'sessions'), snap => {
+      allSessions = snap.docs
+        .map(d => ({ _id: d.id, ...d.data() }))
+        .sort((a, b) => {
+          const ta = a.timestamp?.seconds ?? 0;
+          const tb = b.timestamp?.seconds ?? 0;
+          return tb - ta; // newest first
+        });
+
+updateStats();
+      render();
+      if (_activeTab === 'statistics') renderStatistics();
+
+      const dot = document.getElementById('live-dot');
+      dot.style.background = 'var(--correct)';
+      document.getElementById('live-label').textContent =
+        'Live · ' + new Date().toLocaleTimeString();
+    }, err => {
+      document.getElementById('sessions').innerHTML =
+        `<div class="placeholder" style="color:var(--wrong)">
+          ⚠ Firebase error: ${esc(err.message)}<br>
+          <span style="font-size:14px;font-style:normal">
+            Check your Firestore security rules — public reads must be allowed.
+          </span>
+        </div>`;
+      document.getElementById('live-label').textContent = 'Connection error';
+    });
+
+    // ── Stats ───────────────────────────────────────────────────────────────────
+    function updateStats() {
+      const n      = allSessions.length;
+      const emails = allSessions.filter(s => s.emailSent).length;
+
+      // Base counts
+      const baseCnt = {};
+      allSessions.forEach(s => {
+        if (s.chosenBase) baseCnt[s.chosenBase] = (baseCnt[s.chosenBase] || 0) + 1;
+      });
+      const topBase = Object.entries(baseCnt).sort((a,b) => b[1]-a[1])[0];
+
+      // Material total stars
+      const matStars = {};
+      allSessions.forEach(s => {
+        Object.entries(s.materialRatings || {}).forEach(([m, r]) => {
+          const v = Number(r) || 0;
+          if (v > 0) matStars[m] = (matStars[m] || 0) + v;
+        });
+      });
+      const topMat = Object.entries(matStars).sort((a,b) => b[1]-a[1])[0];
+
+      document.getElementById('st-total').textContent  = n;
+      document.getElementById('st-emails').textContent = emails;
+      document.getElementById('st-emails-sub').textContent =
+        n > 0 ? `${Math.round(emails/n*100)}% completion rate` : '';
+      document.getElementById('st-base').textContent =
+        topBase ? (BASE_LABELS[topBase[0]] || topBase[0]) : '—';
+      document.getElementById('st-base-sub').textContent =
+        topBase ? `${topBase[1]} session${topBase[1]!==1?'s':''}` : '';
+      document.getElementById('st-mat').textContent  = topMat ? topMat[0] : '—';
+      document.getElementById('st-mat-sub').textContent =
+        topMat ? `${topMat[1]} total ★` : '';
+    }
+
+    // ── Filtering ───────────────────────────────────────────────────────────────
+    function filtered() {
+      const q      = document.getElementById('q-search').value.trim().toLowerCase();
+      const qDate  = document.getElementById('q-date').value;
+      const qBase  = document.getElementById('q-base').value;
+      const qStat  = document.getElementById('q-status').value;
+
+      return allSessions.filter(s => {
+        if (q) {
+          const n = (s.participantName || '').toLowerCase();
+          const p = (s.perfumeName    || '').toLowerCase();
+          if (!n.includes(q) && !p.includes(q)) return false;
+        }
+        if (qDate && s.date !== qDate) return false;
+        if (qBase && s.chosenBase !== qBase) return false;
+        if (qStat === 'finished' && !s.participantFinished) return false;
+        if (qStat === 'email'    && !s.emailSent)           return false;
+        return true;
+      });
+    }
+
+    // ── Render list ─────────────────────────────────────────────────────────────
+    function render() {
+      const list = filtered();
+      const el   = document.getElementById('sessions');
+      const cnt  = document.getElementById('result-count');
+
+      cnt.textContent = list.length === allSessions.length
+        ? `${allSessions.length} session${allSessions.length !== 1 ? 's' : ''} total`
+        : `Showing ${list.length} of ${allSessions.length} sessions`;
+
+      if (list.length === 0) {
+        el.innerHTML = allSessions.length === 0
+          ? '<div class="placeholder">No sessions yet.</div>'
+          : '<div class="placeholder">No sessions match your filters.</div>';
+        return;
+      }
+
+      el.innerHTML = list.map(buildCard).join('');
+
+      // Re-expand open cards after re-render
+      openIds.forEach(id => {
+        const card = document.querySelector(`.s-card[data-id="${id}"]`);
+        if (card) card.classList.add('open');
+      });
+    }
+
+    // ── Card HTML ────────────────────────────────────────────────────────────────
+    function buildCard(s) {
+      const finished = !!s.participantFinished;
+      const emailSent= !!s.emailSent;
+      const name     = s.participantName || 'Unknown';
+      const perf     = s.perfumeName     || '';
+      const date     = s.date            || tsToDate(s.timestamp);
+      const base     = s.chosenBase      || '';
+
+      const baseClass = base === 'lemale' ? 'base-lemale'
+                      : base === '4160tuesdays' ? 'base-4160'
+                      : 'base-none';
+      const baseLabel = BASE_LABELS[base] || 'No base';
+
+      const cardClass = ['s-card', finished ? 'finished' : '']
+        .filter(Boolean).join(' ');
+
+      return `
+      <div class="${cardClass}" data-id="${s._id}">
+        <div class="s-header" onclick="osmiToggle('${s._id}')">
+          <div class="s-name">${esc(name)}</div>
+          <div class="s-perfume ${perf ? '' : 'empty'}">${esc(perf)}</div>
+          <div class="s-date">${esc(date)}</div>
+          <span class="s-base ${baseClass}">${esc(baseLabel)}</span>
+          <div class="s-badges">
+            ${finished  ? '<span class="badge bdg-done">✓ Finished</span>' : ''}
+            ${emailSent ? '<span class="badge bdg-email">✉ Email sent</span>' : ''}
+          </div>
+          <button class="s-hdr-btn" title="Rename perfume"
+            onclick="event.stopPropagation(); osmiRenamePerfume('${s._id}')">✏</button>
+          <button class="s-hdr-btn s-hdr-del" title="Delete session"
+            onclick="event.stopPropagation(); osmiDeleteSession('${s._id}')">🗑</button>
+          <span class="s-arrow">&#9660;</span>
+        </div>
+        <div class="s-body">
+          ${buildFormulaPanel(s)}
+          ${buildInsightsPanel(s)}
+        </div>
+      </div>`;
+    }
+
+    // ── Formula panel (left) ─────────────────────────────────────────────────────
+    function buildFormulaPanel(s) {
+      const id        = s._id;
+      const isEditing = _dashFormulas.has(id);
+      const hasFinal  = s.formulaGrams && Object.keys(s.formulaGrams).length > 0;
+
+      // Source of truth: local map when editing, Firestore data otherwise
+      const srcGrams = isEditing
+        ? _dashFormulas.get(id)
+        : (hasFinal ? s.formulaGrams : (s.masterFormula || {}));
+
+      const entries = Object.entries(srcGrams).filter(([, v]) => (Number(v) || 0) > 0 || isEditing);
+      const total   = entries.reduce((sum, [, v]) => sum + (Number(v) || 0), 0);
+      const pcts    = effectivePercentages(srcGrams);
+
+      if (isEditing) {
+        // ── Edit mode ──────────────────────────────────────────────────────────
+        const allMatsOpts = ALL_MATS
+          .map(m => `<option value="${esc(m)}">${esc(m)}</option>`)
+          .join('');
+
+        let rows = '';
+        const sorted = [...entries].sort((a, b) => (pcts[b[0]] || 0) - (pcts[a[0]] || 0));
+        sorted.forEach(([mat, g]) => {
+          const gn  = Number(g) || 0;
+          const pct = (pcts[mat] ?? 0).toFixed(1);
+          const dil = dilutionLabel(mat);
+          rows += `<tr>
+            <td>${esc(mat)} <span style="font-size:10px;color:var(--muted);font-weight:600">${dil}</span></td>
+            <td class="f-g">
+              <input class="f-input" type="number" min="0" step="0.01" value="${gn.toFixed(2)}"
+                oninput="osmiFormulaInput('${id}','${esc(mat)}',this.value)">
+            </td>
+            <td class="f-pct">${pct}%</td>
+            <td><button class="f-remove" onclick="osmiRemoveFormulaRow('${id}','${esc(mat)}')" title="Remove">×</button></td>
+          </tr>`;
+        });
+        if (rows === '') {
+          rows = '<tr><td colspan="4" class="no-data">No materials — add one below</td></tr>';
+        }
+
+        const footer = entries.length > 0 ? `
+          <tfoot>
+            <tr>
+              <td>Total</td>
+              <td class="f-g" colspan="2">${total.toFixed(2)}&thinsp;g</td>
+              <td></td>
+            </tr>
+          </tfoot>` : '';
+
+        return `
+          <div class="panel" id="formula-panel-${id}">
+            <div class="panel-lbl">
+              Formula
+              <span style="color:var(--gold);font-size:10px;margin-left:8px;font-weight:700">● Editing</span>
+            </div>
+            <table class="f-table">
+              <thead>
+                <tr><th>Material</th><th>Grams</th><th>%</th><th></th></tr>
+              </thead>
+              <tbody>${rows}</tbody>
+              ${footer}
+            </table>
+            <div class="f-add-row">
+              <select class="f-add-select" id="fsel-${id}">
+                <option value="">— kit material —</option>
+                ${allMatsOpts}
+              </select>
+              <input class="f-add-custom" type="text" id="fcustom-${id}" placeholder="custom, e.g. Rose Abs 5%">
+              <input class="f-add-grams" type="number" id="fgrams-${id}" min="0" step="0.01" placeholder="g">
+              <button class="btn-add-row" onclick="osmiAddFormulaRow('${id}')">+ Add</button>
+            </div>
+            <div style="margin-top:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <button class="btn-save-formula" onclick="osmiSaveFormula('${id}')">💾 Save to Firestore</button>
+              <button class="btn-cancel-formula" onclick="osmiCancelFormula('${id}')">Cancel</button>
+            </div>
+          </div>`;
+      }
+
+      // ── Read-only mode ────────────────────────────────────────────────────────
+      let rows = '';
+      if (entries.length === 0) {
+        rows = '<tr><td colspan="3" class="no-data">No formula recorded yet</td></tr>';
+      } else {
+        const sorted = [...entries].sort((a, b) => (pcts[b[0]] || 0) - (pcts[a[0]] || 0));
+        sorted.forEach(([mat, g]) => {
+          const gn  = Number(g) || 0;
+          const pct = (pcts[mat] ?? 0).toFixed(1);
+          const dil = dilutionLabel(mat);
+          rows += `<tr>
+            <td>${esc(mat)} <span style="font-size:10px;color:var(--muted);font-weight:600">${dil}</span></td>
+            <td class="f-g">${gn.toFixed(2)}&thinsp;g</td>
+            <td class="f-pct">${pct}%</td>
+          </tr>`;
+        });
+      }
+
+      const footer = entries.length > 0 ? `
+        <tfoot>
+          <tr>
+            <td>Total</td>
+            <td class="f-g">${total.toFixed(2)}&thinsp;g</td>
+            <td class="f-pct">100%</td>
+          </tr>
+        </tfoot>` : '';
+
+      const note = hasFinal ? '' : (entries.length > 0
+        ? '<div class="formula-note">⏳ In progress — final formula not yet confirmed</div>'
+        : '');
+
+      const copyBtn = entries.length > 0
+        ? `<button class="btn-copy" id="cp-${id}" onclick="osmiCopy('${id}')">&#10697; Copy Formula</button>`
+        : '';
+
+      const editBtn = `<button class="btn-edit-formula" onclick="osmiEditFormula('${id}')">✏ Edit Formula</button>`;
+
+      return `
+        <div class="panel" id="formula-panel-${id}">
+          <div class="panel-lbl">Formula</div>
+          ${note}
+          <table class="f-table">
+            <thead>
+              <tr><th>Material</th><th>Grams</th><th>%</th></tr>
+            </thead>
+            <tbody>${rows}</tbody>
+            ${footer}
+          </table>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:2px">
+            ${copyBtn}
+            ${editBtn}
+          </div>
+        </div>`;
+    }
+
+    // ── Refresh just the formula panel without full re-render ─────────────────────
+    function refreshFormulaPanel(id) {
+      const s  = allSessions.find(x => x._id === id);
+      const el = document.getElementById('formula-panel-' + id);
+      if (!s || !el) return;
+      const tmp = document.createElement('div');
+      tmp.innerHTML = buildFormulaPanel(s);
+      el.replaceWith(tmp.firstElementChild);
+    }
+
+    // ── Color normaliser ─────────────────────────────────────────────────────────
+    // Old app versions stored colors as decimal ARGB32 integers with a '#' prefix,
+    // e.g. "#4293295417". New versions store proper CSS hex e.g. "#E6A699".
+    // Both must render correctly.
+    function normalizeColor(val) {
+      if (!val) return '#CCCCCC';
+      var s = String(val).trim();
+      if (!s.startsWith('#')) s = '#' + s;
+      var rest = s.slice(1);
+      // Decimal ARGB integer: 9-10 digits (a real value with full alpha has 10).
+      // Shorter all-digit strings are hex colours such as #808080 and stay hex.
+      if (/^\d{9,10}$/.test(rest)) {
+        var n  = parseInt(rest, 10);
+        // Treat as unsigned 32-bit ARGB, extract R G B bytes
+        var u  = n >>> 0;          // force unsigned 32-bit
+        var r  = (u >>> 16) & 0xFF;
+        var g  = (u >>>  8) & 0xFF;
+        var b  =  u         & 0xFF;
+        return '#' + [r, g, b].map(function(x) {
+          return x.toString(16).padStart(2, '0');
+        }).join('').toUpperCase();
+      }
+      if (/^[0-9a-fA-F]{8}$/.test(rest)) return '#' + rest.slice(2).toUpperCase(); // AARRGGBB
+      return s; // already valid CSS hex
+    }
+
+    // A session's colours in a fixed order: the four COLOR_MATERIALS first (an
+    // empty slot, css null, where one is missing), then any other materials found
+    // in the data (older sessions) in stored order, so no old data is hidden.
+    function orderedColorSlots(colors) {
+      colors = colors || {};
+      const slot = (m) => {
+        const raw = colors[m];
+        const has = raw !== undefined && raw !== null && raw !== '';
+        const css = has ? normalizeColor(raw) : null;
+        return { material: m, raw: raw, css: css && /^#[0-9a-fA-F]{6}$/.test(css) ? css : null };
+      };
+      return [
+        ...COLOR_MATERIALS.map(slot),
+        ...Object.keys(colors).filter(m => !COLOR_MATERIALS.includes(m)).map(slot),
+      ];
+    }
+
+    // ── Insights panel (right) ───────────────────────────────────────────────────
+    function buildInsightsPanel(s) {
+      // ── Starred materials ────────────────────────────────────────────────────
+      const ratings = Object.entries(s.materialRatings || {})
+        .map(([m, r]) => [m, Number(r)])
+        .filter(([, r]) => r > 0)
+        .sort((a, b) => b[1] - a[1]);
+
+      const matsHtml = ratings.length === 0
+        ? '<div class="no-data">None rated yet</div>'
+        : ratings.map(([m, r]) => `
+          <div class="mat-row">
+            <span class="mat-name">${esc(m)}</span>
+            <span class="stars-gold">${'★'.repeat(r)}<span class="stars-empty">${'★'.repeat(3-r)}</span></span>
+          </div>`).join('');
+
+      // ── Color associations ───────────────────────────────────────────────────
+      const colorMap = s.colorAssociations || {};
+      const colsHtml = Object.keys(colorMap).length === 0
+        ? '<div class="no-data">None recorded yet</div>'
+        : orderedColorSlots(colorMap).map(({ material, css }) => css
+            ? `
+            <div class="col-row">
+              <div class="col-swatch" style="background:${esc(css)}"></div>
+              <span class="col-mat">${esc(material)}</span>
+              <span class="col-hex">${esc(css)}</span>
+            </div>`
+            : `
+            <div class="col-row col-empty">
+              <div class="col-swatch empty"></div>
+              <span class="col-mat">${esc(material)}</span>
+              <span class="col-hex">&mdash;</span>
+            </div>`).join('');
+
+      // ── Accord answers ───────────────────────────────────────────────────────
+      const accords = Object.entries(s.accordAnswers || {});
+      const accHtml = accords.length === 0
+        ? '<div class="no-data">None answered yet</div>'
+        : accords.map(([aName, imgName]) => {
+            if (!imgName) return ''; // skip empty (try-again cleared)
+            const meta      = ACCORDS[aName];
+            const isCorrect = meta ? imgName === meta.correct : null;
+            const label     = meta?.labels?.[imgName] || imgName;
+            const ansClass  = isCorrect === true  ? 'acc-ok'
+                            : isCorrect === false ? 'acc-bad' : '';
+            const icon      = isCorrect === true  ? '✓'
+                            : isCorrect === false ? '✗' : '';
+            return `
+            <div class="acc-row">
+              <span class="acc-name">${esc(aName)}</span>
+              <span class="acc-answer ${ansClass}">${esc(label)}</span>
+              ${icon ? `<span class="acc-icon ${ansClass}">${icon}</span>` : ''}
+            </div>`;
+          }).join('');
+
+      // ── Send email box (always shown) ────────────────────────────────────────
+      const storedEmail = esc(s.participantEmail || '');
+      const emailBox = `
+        <div class="send-email-box">
+          <div class="send-email-label">✉ Send Formula Email</div>
+          <div class="send-email-row">
+            <input class="send-email-input" type="email"
+              id="email-input-${s._id}"
+              value="${storedEmail}"
+              placeholder="participant@email.com">
+            <button class="btn-resend" id="resend-${s._id}"
+              onclick="osmiResend('${s._id}')">
+              Send
+            </button>
+          </div>
+          <div class="send-email-status" id="resend-status-${s._id}"></div>
+        </div>`;
+
+      return `
+        <div class="panel">
+          <div class="panel-lbl">Starred Materials</div>
+          ${matsHtml}
+
+          <div class="panel-lbl" style="margin-top:18px">Color Associations</div>
+          ${colsHtml}
+
+          <div class="panel-lbl" style="margin-top:18px">Accord Answers</div>
+          ${accHtml}
+
+          ${emailBox}
+        </div>`;
+    }
+
+    // ── Toggle card open/closed ──────────────────────────────────────────────────
+    window.osmiToggle = function(id) {
+      const card = document.querySelector(`.s-card[data-id="${id}"]`);
+      if (!card) return;
+      card.classList.toggle('open');
+      card.classList.contains('open') ? openIds.add(id) : openIds.delete(id);
+    };
+
+    // ── Copy formula to clipboard ────────────────────────────────────────────────
+    window.osmiCopy = function(id) {
+      const s = allSessions.find(x => x._id === id);
+      if (!s) return;
+
+      const hasFinal = s.formulaGrams && Object.keys(s.formulaGrams).length > 0;
+      const grams    = hasFinal ? s.formulaGrams : (s.masterFormula || {});
+      const pcts     = s.formulaPercentages || {};
+      const entries  = Object.entries(grams);
+      const total    = entries.reduce((sum, [,v]) => sum + (Number(v)||0), 0);
+      const line     = '─'.repeat(44);
+
+      let text = `OSMI LAB — PERFUME FORMULA\n${line}\n`;
+      text += `Participant  : ${s.participantName || '—'}\n`;
+      text += `Perfume      : ${s.perfumeName || '—'}\n`;
+      text += `Date         : ${s.date || '—'}\n`;
+      text += `Base         : ${BASE_LABELS[s.chosenBase] || '—'}\n`;
+      text += `${line}\n\n`;
+      text += `${'MATERIAL'.padEnd(28)}${'GRAMS'.padStart(7)}  ${'%'.padStart(6)}\n`;
+      text += `${line}\n`;
+
+      entries.forEach(([mat, g]) => {
+        const gn  = Number(g) || 0;
+        const pct = pcts[mat] != null
+          ? Number(pcts[mat]).toFixed(1)
+          : (total > 0 ? (gn/total*100).toFixed(1) : '0.0');
+        const gStr = (gn.toFixed(2) + 'g').padStart(7);
+        const pStr = (pct + '%').padStart(6);
+        text += `${mat.padEnd(28)}${gStr}  ${pStr}\n`;
+      });
+
+      text += `${line}\n`;
+      text += `${'TOTAL'.padEnd(28)}${(total.toFixed(2)+'g').padStart(7)}  ${'100%'.padStart(6)}\n`;
+
+      copyText(text).then(ok => {
+        if (!ok) return;
+        const btn = document.getElementById(`cp-${id}`);
+        if (!btn) return;
+        btn.classList.add('copied');
+        btn.textContent = '✓ Copied!';
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.innerHTML = '&#10697; Copy Formula';
+        }, 2200);
+      });
+    };
+
+    // ── Formula edit actions ─────────────────────────────────────────────────────
+
+    // Enter edit mode — clone current formula into local state
+    window.osmiEditFormula = function(id) {
+      const s = allSessions.find(x => x._id === id);
+      if (!s) return;
+      const hasFinal = s.formulaGrams && Object.keys(s.formulaGrams).length > 0;
+      const src      = hasFinal ? s.formulaGrams : (s.masterFormula || {});
+      const local    = {};
+      Object.entries(src).forEach(([k, v]) => { local[k] = Number(v) || 0; });
+      _dashFormulas.set(id, local);
+      refreshFormulaPanel(id);
+    };
+
+    // Live-update local state as user types (no re-render — inputs keep focus)
+    window.osmiFormulaInput = function(id, mat, val) {
+      if (!_dashFormulas.has(id)) return;
+      _dashFormulas.get(id)[mat] = parseFloat(val) || 0;
+    };
+
+    // Remove a material row
+    window.osmiRemoveFormulaRow = function(id, mat) {
+      if (!_dashFormulas.has(id)) return;
+      delete _dashFormulas.get(id)[mat];
+      refreshFormulaPanel(id);
+    };
+
+    // Add a new material row
+    window.osmiAddFormulaRow = function(id) {
+      if (!_dashFormulas.has(id)) return;
+      const sel      = document.getElementById('fsel-'    + id);
+      const custom   = document.getElementById('fcustom-' + id);
+      const gramsEl  = document.getElementById('fgrams-'  + id);
+      const mat      = (custom?.value.trim()) || sel?.value || '';
+      const g        = parseFloat(gramsEl?.value) || 0;
+      if (!mat || mat === '— kit material —') return;
+      if (g <= 0) { if (gramsEl) gramsEl.focus(); return; }
+      _dashFormulas.get(id)[mat] = (_dashFormulas.get(id)[mat] || 0) + g;
+      if (sel)    sel.value    = '';
+      if (custom) custom.value = '';
+      if (gramsEl) gramsEl.value = '';
+      refreshFormulaPanel(id);
+    };
+
+    // Save local state to Firestore
+    window.osmiSaveFormula = async function(id) {
+      if (!_dashFormulas.has(id)) return;
+      const local  = _dashFormulas.get(id);
+      const toSave = {};
+      Object.entries(local).forEach(([k, v]) => { if (v > 0) toSave[k] = v; });
+
+      const btn = document.querySelector('#formula-panel-' + id + ' .btn-save-formula');
+      if (btn) { btn.disabled = true; btn.textContent = 'Saving…'; }
+
+      try {
+        await updateDoc(doc(db, 'sessions', id), { formulaGrams: toSave });
+        _dashFormulas.delete(id);
+        refreshFormulaPanel(id);
+      } catch (err) {
+        console.error(err);
+        alert('Save failed: ' + err.message);
+        if (btn) { btn.disabled = false; btn.textContent = '💾 Save to Firestore'; }
+      }
+    };
+
+    // Cancel edit — discard local state
+    window.osmiCancelFormula = function(id) {
+      _dashFormulas.delete(id);
+      refreshFormulaPanel(id);
+    };
+
+    // ── Clipboard helper (fallback for file:// protocol) ────────────────────────
+    async function copyText(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // Fallback via textarea + execCommand (works on local files)
+        const ta = Object.assign(document.createElement('textarea'), {
+          value: text,
+          style: 'position:fixed;opacity:0;top:0;left:0',
+        });
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        const ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      }
+    }
+
+    // ── Timestamp → date string ──────────────────────────────────────────────────
+    function tsToDate(ts) {
+      if (!ts?.seconds) return '';
+      return new Date(ts.seconds * 1000).toLocaleDateString('en-GB');
+    }
+
+    // ── HTML escape ─────────────────────────────────────────────────────────────
+    function esc(v) {
+      return String(v ?? '')
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+
+    // ── Build HTML email (mirrors lib/utils/email_template.dart) ─────────────────
+    function buildEmailHtml({ participantName, perfumeName, date, grams }) {
+      const displayName = perfumeName || 'My Perfume';
+      const pcts        = effectivePercentages(grams);
+      const totalG      = Object.values(grams).reduce((a, v) => a + (Number(v) || 0), 0);
+
+      // Sort by effective % descending
+      const sorted = Object.entries(grams)
+        .map(([m, g]) => [m, Number(g) || 0])
+        .sort((a, b) => (pcts[b[0]] || 0) - (pcts[a[0]] || 0));
+
+      const rows = sorted.map(([mat, g]) => {
+        const pct = (pcts[mat] ?? 0).toFixed(1);
+        const dil = dilutionLabel(mat);
+        const dilBadge = dil ? `
+          <span style="
+            display:inline-block;margin-left:7px;
+            font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;
+            font-size:10px;font-weight:700;color:#8A7E72;
+            background:#F0EBE1;border-radius:4px;padding:1px 5px;
+            letter-spacing:0.3px;vertical-align:middle;
+          ">${dil}</span>` : '';
+        return `
+          <tr>
+            <td style="padding:10px 16px;font-family:Georgia,'Times New Roman',serif;font-size:14px;color:#2C2C2C;border-bottom:1px solid #F0EBE1;">
+              ${escHtml(mat)}${dilBadge}
+            </td>
+            <td style="padding:10px 16px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;color:#8A7E72;text-align:right;border-bottom:1px solid #F0EBE1;">
+              ${g.toFixed(2)}g
+            </td>
+            <td style="padding:10px 16px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:14px;font-weight:700;color:#C9963A;text-align:right;border-bottom:1px solid #F0EBE1;">
+              ${pct}%
+            </td>
+          </tr>`;
+      }).join('');
+
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <title>Your Osmi Lab Formula — ${escHtml(displayName)}</title>
+</head>
+<body style="margin:0;padding:0;background-color:#F5F0E8;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;-webkit-font-smoothing:antialiased;">
+  <table width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color:#F5F0E8;padding:40px 0;">
+    <tr><td align="center">
+
+      <table width="600" cellpadding="0" cellspacing="0" border="0"
+             style="max-width:600px;width:100%;background-color:#FFFFFF;border-radius:16px;overflow:hidden;box-shadow:0 4px 24px rgba(0,0,0,0.10);">
+
+        <!-- DARK HEADER -->
+        <tr>
+          <td style="background-color:#1E1C18;padding:40px 48px 36px;text-align:center;">
+            <div style="font-size:22px;color:#C9963A;letter-spacing:12px;margin-bottom:12px;">✦ ✦ ✦</div>
+            <div style="font-family:Georgia,'Times New Roman',serif;font-size:13px;color:#C9963A;letter-spacing:5px;text-transform:uppercase;margin-bottom:6px;">Osmi Lab</div>
+            <div style="font-family:Georgia,'Times New Roman',serif;font-size:11px;color:#8A7E72;letter-spacing:3px;text-transform:uppercase;">Essence &amp; Workshops</div>
+            <div style="width:60px;height:1px;background-color:#C9963A;margin:20px auto 0;opacity:0.6;"></div>
+          </td>
+        </tr>
+
+        <!-- PERFUME NAME -->
+        <tr>
+          <td style="background-color:#1E1C18;padding:0 48px 44px;text-align:center;">
+            <div style="font-family:Georgia,'Times New Roman',serif;font-size:36px;font-weight:normal;color:#C9963A;letter-spacing:1px;line-height:1.2;margin-bottom:10px;">${escHtml(displayName)}</div>
+            <div style="font-family:Georgia,'Times New Roman',serif;font-size:15px;color:#A89880;font-style:italic;margin-bottom:4px;">by ${escHtml(participantName)}</div>
+            <div style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:11px;color:#6B6055;letter-spacing:1px;">${escHtml(date)}</div>
+          </td>
+        </tr>
+
+        <!-- GREETING -->
+        <tr>
+          <td style="padding:40px 48px 0;">
+            <p style="font-family:Georgia,'Times New Roman',serif;font-size:16px;color:#2C2C2C;line-height:1.7;margin:0 0 16px;">Dear ${escHtml(participantName)},</p>
+            <p style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:14px;color:#6B6055;line-height:1.8;margin:0;">
+              Thank you for joining us at Osmi Lab. It was a pleasure sharing the
+              world of scent with you. Below you'll find the formula you created —
+              your very own signature scent.
+            </p>
+          </td>
+        </tr>
+
+        <!-- FORMULA CARD -->
+        <tr>
+          <td style="padding:32px 48px 0;">
+            <table width="100%" cellpadding="0" cellspacing="0" border="0"
+                   style="background-color:#FAFAF8;border-radius:12px;border:1px solid #EDE8DC;overflow:hidden;">
+              <tr>
+                <td colspan="3" style="padding:16px 16px 12px;border-bottom:2px solid #EDE8DC;">
+                  <span style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:10px;font-weight:700;color:#8A7E72;letter-spacing:2px;text-transform:uppercase;">Your Formula</span>
+                </td>
+              </tr>
+              <tr style="background-color:#F5F0E8;">
+                <td style="padding:8px 16px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:9px;font-weight:700;color:#8A7E72;letter-spacing:2px;text-transform:uppercase;">Material</td>
+                <td style="padding:8px 16px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:9px;font-weight:700;color:#8A7E72;letter-spacing:2px;text-transform:uppercase;text-align:right;">Grams</td>
+                <td style="padding:8px 16px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:9px;font-weight:700;color:#8A7E72;letter-spacing:2px;text-transform:uppercase;text-align:right;">%</td>
+              </tr>
+              ${rows}
+              <tr style="background-color:#F5F0E8;">
+                <td style="padding:12px 16px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;font-weight:700;color:#2C2C2C;">Total</td>
+                <td style="padding:12px 16px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;font-weight:700;color:#2C2C2C;text-align:right;">${totalG.toFixed(2)}g</td>
+                <td style="padding:12px 16px;font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:14px;font-weight:700;color:#C9963A;text-align:right;">100%</td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- REORDER SECTION -->
+        <tr>
+          <td style="padding:32px 48px 0;">
+            <table width="100%" cellpadding="0" cellspacing="0" border="0"
+                   style="background-color:#FBF8F2;border-radius:12px;border:1px solid #EDE8DC;">
+              <tr>
+                <td style="padding:24px;">
+                  <div style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:10px;font-weight:700;color:#C9963A;letter-spacing:2px;text-transform:uppercase;margin-bottom:10px;">Want more of your perfume?</div>
+                  <p style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:13px;color:#6B6055;line-height:1.7;margin:0;">
+                    If you'd like to order more of <strong style="color:#2C2C2C;">${escHtml(displayName)}</strong>,
+                    simply reply to this email and we'll be happy to discuss quantities and pricing for you.
+                  </p>
+                </td>
+              </tr>
+            </table>
+          </td>
+        </tr>
+
+        <!-- FOOTER -->
+        <tr>
+          <td style="padding:40px 48px 48px;text-align:center;">
+            <div style="width:60px;height:1px;background-color:#C9963A;margin:0 auto 24px;opacity:0.4;"></div>
+            <div style="font-family:Georgia,'Times New Roman',serif;font-size:13px;color:#8A7E72;letter-spacing:3px;text-transform:uppercase;margin-bottom:6px;">Osmi Lab</div>
+            <div style="font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:12px;color:#A89880;margin-bottom:4px;">osmilabworkshop@gmail.com</div>
+            <div style="font-size:18px;color:#C9963A;letter-spacing:8px;margin-top:16px;opacity:0.5;">✦</div>
+          </td>
+        </tr>
+
+      </table>
+    </td></tr>
+  </table>
+</body>
+</html>`;
+    }
+
+    // Escape HTML special chars (used inside buildEmailHtml)
+    function escHtml(v) {
+      return String(v ?? '')
+        .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+        .replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    }
+
+    // ── Rename perfume ───────────────────────────────────────────────────────────
+    window.osmiRenamePerfume = async function(id) {
+      const s = allSessions.find(x => x._id === id);
+      if (!s) return;
+      const current = s.perfumeName || '';
+      const name = prompt('Perfume name for ' + (s.participantName || 'this session') + ':', current);
+      if (name === null) return; // cancelled
+      const trimmed = name.trim();
+      if (trimmed === current) return;
+      try {
+        await updateDoc(doc(db, 'sessions', id), { perfumeName: trimmed });
+      } catch (err) {
+        console.error(err);
+        alert('Failed to rename: ' + (err?.message || err));
+      }
+    };
+
+    // ── Delete session ───────────────────────────────────────────────────────────
+    window.osmiDeleteSession = async function(id) {
+      const s = allSessions.find(x => x._id === id);
+      if (!s) return;
+      const who = s.participantName || '(no name)';
+      const perf = s.perfumeName ? ` — "${s.perfumeName}"` : '';
+      if (!confirm(`Delete the session of ${who}${perf}?\n\nThis permanently removes it from the database and cannot be undone.`)) return;
+      try {
+        await deleteDoc(doc(db, 'sessions', id));
+        _dashFormulas.delete(id);
+      } catch (err) {
+        console.error(err);
+        alert('Failed to delete: ' + (err?.message || err));
+      }
+    };
+
+    // ── Send formula email via EmailJS ───────────────────────────────────────────
+    window.osmiResend = async function(id) {
+      const emailInput = document.getElementById('email-input-' + id);
+      const statusEl   = document.getElementById('resend-status-' + id);
+      const btn        = document.getElementById('resend-' + id);
+      const email      = emailInput?.value.trim();
+
+      // Clear previous status
+      if (statusEl) { statusEl.textContent = ''; statusEl.style.color = ''; }
+
+      if (!email) {
+        if (statusEl) { statusEl.style.color = 'var(--wrong)'; statusEl.textContent = 'Please enter an email address.'; }
+        emailInput?.focus();
+        return;
+      }
+
+      const s = allSessions.find(x => x._id === id);
+      if (!s) return;
+
+      const hasFinal = s.formulaGrams && Object.keys(s.formulaGrams).length > 0;
+      const grams    = hasFinal ? s.formulaGrams : (s.masterFormula || {});
+
+      if (Object.keys(grams).length === 0) {
+        if (statusEl) { statusEl.style.color = 'var(--wrong)'; statusEl.textContent = 'No formula recorded yet.'; }
+        return;
+      }
+
+      const participantName = s.participantName || '';
+      const perfumeName     = s.perfumeName     || 'My Perfume';
+      const date            = s.date            || '';
+      const subject         = `✦ Osmi Lab — ${perfumeName} ✦`;
+
+      if (btn) { btn.disabled = true; btn.textContent = 'Sending…'; }
+
+      try {
+        const html = buildEmailHtml({ participantName, perfumeName, date, grams });
+        await gasSendEmail({ to: email, subject, html });
+
+        // Save the (possibly corrected) email and mark as sent in Firestore
+        await updateDoc(doc(db, 'sessions', id), {
+          participantEmail: email,
+          emailSent: true,
+        });
+
+        if (btn)     { btn.disabled = false; btn.textContent = 'Send'; }
+        if (statusEl){ statusEl.style.color = 'var(--correct)'; statusEl.textContent = '✓ Sent to ' + email; }
+      } catch (err) {
+        console.error(err);
+        if (btn)     { btn.disabled = false; btn.textContent = 'Send'; }
+        if (statusEl){ statusEl.style.color = 'var(--wrong)'; statusEl.textContent = '✗ ' + (err?.message || String(err)); }
+      }
+    };
+
+
+// ── Delete test sessions ─────────────────────────────────────────────────────
+    window.deleteTestSessions = async function() {
+      const testSessions = allSessions.filter(s =>
+        /test/i.test(s.participantName || '')
+      );
+
+      if (testSessions.length === 0) {
+        alert('No sessions with "test" in the name found.');
+        return;
+      }
+
+      const confirmed = confirm(
+        'Delete ' + testSessions.length + ' test session' +
+        (testSessions.length !== 1 ? 's' : '') + '?\n\n' +
+        testSessions.map(s => '• ' + (s.participantName || '(no name)')).join('\n')
+      );
+      if (!confirmed) return;
+
+      const btn = document.getElementById('btn-delete-test');
+      btn.disabled = true;
+      btn.textContent = 'Deleting…';
+
+      try {
+        // Firestore batches are limited to 500 ops — chunk if needed
+        const CHUNK = 500;
+        for (let i = 0; i < testSessions.length; i += CHUNK) {
+          const batch = writeBatch(db);
+          testSessions.slice(i, i + CHUNK).forEach(s => {
+            batch.delete(doc(db, 'sessions', s._id));
+          });
+          await batch.commit();
+        }
+        btn.textContent = '✓ Deleted ' + testSessions.length;
+        setTimeout(() => {
+          btn.disabled = false;
+          btn.textContent = '🗑 Delete Tests';
+        }, 3000);
+      } catch (e) {
+        alert('Delete failed: ' + e.message);
+        btn.disabled = false;
+        btn.textContent = '🗑 Delete Tests';
+      }
+    };
+
+    // ── Tab switching ────────────────────────────────────────────────────────────
+    window.switchTab = function(tab) {
+      _activeTab = tab;
+      document.getElementById('tab-sessions').classList.toggle('active', tab === 'sessions');
+      document.getElementById('tab-statistics').classList.toggle('active', tab === 'statistics');
+      const sessionEls = [
+        document.querySelector('.controls'),
+        document.getElementById('result-count'),
+        document.getElementById('sessions'),
+      ];
+      const statsPanel = document.getElementById('stats-panel');
+      if (tab === 'sessions') {
+        sessionEls.forEach(el => { if (el) el.style.display = ''; });
+        statsPanel.classList.remove('visible');
+      } else {
+        sessionEls.forEach(el => { if (el) el.style.display = 'none'; });
+        statsPanel.classList.add('visible');
+        renderStatistics();
+      }
+    };
+
+    // ── Statistics: top-level dispatcher ─────────────────────────────────────────
+    function renderStatistics() {
+      renderOverview();
+      renderMaterialsChart();
+      renderCompositionChart();
+      renderStarredChart();
+      renderColorSwatches();
+      renderAccordBars();
+    }
+
+    // ── Section 1: Overview cards ─────────────────────────────────────────────────
+    function renderOverview() {
+      const n = allSessions.length;
+
+      // Most popular base
+      const baseCnt = {};
+      allSessions.forEach(s => {
+        if (s.chosenBase) baseCnt[s.chosenBase] = (baseCnt[s.chosenBase] || 0) + 1;
+      });
+      const topBase = Object.entries(baseCnt).sort((a,b) => b[1]-a[1])[0];
+
+      // Average formula size (materials per formula)
+      let totalMats = 0, withFormula = 0;
+      allSessions.forEach(s => {
+        const g = s.formulaGrams || s.masterFormula || {};
+        const m = Object.keys(g).length;
+        if (m > 0) { totalMats += m; withFormula++; }
+      });
+      const avgSize = withFormula > 0 ? (totalMats / withFormula).toFixed(1) : '—';
+
+      // Average total grams per formula
+      let totalGrams = 0, withGrams = 0;
+      allSessions.forEach(s => {
+        const entries = Object.entries(s.formulaGrams || s.masterFormula || {});
+        if (entries.length > 0) {
+          totalGrams += entries.reduce((a,[,v]) => a + (Number(v)||0), 0);
+          withGrams++;
+        }
+      });
+      const avgGrams = withGrams > 0 ? (totalGrams / withGrams).toFixed(2) : '—';
+
+      const baseLbl = topBase ? (BASE_LABELS[topBase[0]] || topBase[0]) : '—';
+      const baseSub = topBase && n > 0 ? Math.round(topBase[1]/n*100)+'% of sessions' : '';
+
+      document.getElementById('stats-overview').innerHTML = `
+        <div class="stats-ov-card">
+          <div class="stat-lbl">Total Sessions</div>
+          <div class="stat-val">${n}</div>
+        </div>
+        <div class="stats-ov-card">
+          <div class="stat-lbl">Most Popular Base</div>
+          <div class="stat-val" style="font-size:18px;padding-top:4px">${esc(baseLbl)}</div>
+          <div class="stat-sub">${esc(baseSub)}</div>
+        </div>
+        <div class="stats-ov-card">
+          <div class="stat-lbl">Avg Formula Size</div>
+          <div class="stat-val">${esc(avgSize)}</div>
+          <div class="stat-sub">materials per formula</div>
+        </div>
+        <div class="stats-ov-card">
+          <div class="stat-lbl">Avg Total Grams</div>
+          <div class="stat-val" style="font-size:${avgGrams==='—'?'30':'22'}px;padding-top:${avgGrams==='—'?'0':'6'}px">
+            ${avgGrams}${avgGrams!=='—'?'<span style="font-size:16px">g</span>':''}
+          </div>
+          <div class="stat-sub">per formula</div>
+        </div>`;
+    }
+
+    // ── Section 2: Materials in Formulas (horizontal bar) ─────────────────────────
+    function renderMaterialsChart() {
+      const matCount = {}, matGrams = {};
+      allSessions.forEach(s => {
+        Object.entries(s.formulaGrams || s.masterFormula || {}).forEach(([mat, g]) => {
+          if (BASE_MATERIALS.has(mat)) return; // skip base formula materials
+          matCount[mat] = (matCount[mat] || 0) + 1;
+          matGrams[mat] = (matGrams[mat] || 0) + (Number(g) || 0);
+        });
+      });
+
+      const wrapEl = document.getElementById('wrap-materials');
+      const entries = Object.entries(matCount).sort((a,b) => b[1]-a[1]);
+
+      if (entries.length === 0) {
+        wrapEl.innerHTML = '<div class="no-data" style="padding:20px 0">No formula data yet</div>';
+        return;
+      }
+
+      // Restore canvas if previously replaced with no-data text
+      if (!wrapEl.querySelector('canvas')) {
+        const cv = document.createElement('canvas');
+        cv.id = 'chart-materials';
+        wrapEl.innerHTML = '';
+        wrapEl.appendChild(cv);
+      }
+
+      const n      = allSessions.length;
+      const labels = entries.map(([m]) => m);
+      const counts = entries.map(([,c]) => c);
+      const avgG   = entries.map(([m,c]) => (matGrams[m]/c).toFixed(2));
+      const pcts   = entries.map(([,c]) => n > 0 ? (c/n*100).toFixed(0) : '0');
+
+      wrapEl.style.height = Math.max(entries.length * 30 + 60, 180) + 'px';
+
+      if (_charts.materials) _charts.materials.destroy();
+      _charts.materials = new Chart(document.getElementById('chart-materials'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            data: counts,
+            backgroundColor: '#4A90D9',
+            borderRadius: 4,
+            borderSkipped: false,
+          }],
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) =>
+                  ` Used in ${counts[ctx.dataIndex]} sessions (${pcts[ctx.dataIndex]}%) — avg ${avgG[ctx.dataIndex]}g`,
+              },
+            },
+          },
+          scales: {
+            x: {
+              grid: { color: 'rgba(0,0,0,0.05)' },
+              ticks: { font: { family: 'Jost', size: 11 }, color: '#8A8070', stepSize: 1 },
+              title: { display: true, text: 'Sessions', font: { family: 'Jost', size: 11 }, color: '#B0A898' },
+            },
+            y: {
+              grid: { display: false },
+              ticks: { font: { family: 'Jost', size: 11 }, color: '#2C2C2C' },
+            },
+          },
+        },
+      });
+    }
+
+    // ── Section 3: Average Formula Composition (donut) ────────────────────────────
+    function renderCompositionChart() {
+      const matCount = {}, matEffSum = {};
+      allSessions.forEach(s => {
+        const pcts = effectivePercentages(s.formulaGrams || s.masterFormula || {});
+        Object.entries(pcts).forEach(([mat, pct]) => {
+          if (BASE_MATERIALS.has(mat)) return; // skip base formula materials
+          matCount[mat]  = (matCount[mat]  || 0) + 1;
+          matEffSum[mat] = (matEffSum[mat] || 0) + pct;
+        });
+      });
+
+      const wrapEl  = document.getElementById('wrap-composition');
+      const legendEl = document.getElementById('chart-composition-legend');
+      const qualified = Object.entries(matEffSum)
+        .filter(([m]) => matCount[m] >= 2)
+        .map(([m, sum]) => ({ name: m, avg: sum / matCount[m] }))
+        .sort((a,b) => b.avg - a.avg);
+
+      if (qualified.length === 0) {
+        wrapEl.innerHTML = '<div class="no-data" style="padding:20px 0">Need ≥ 2 sessions per material</div>';
+        legendEl.innerHTML = '';
+        return;
+      }
+
+      if (!wrapEl.querySelector('canvas')) {
+        const cv = document.createElement('canvas');
+        cv.id = 'chart-composition';
+        wrapEl.innerHTML = '';
+        wrapEl.appendChild(cv);
+      }
+
+      const total  = qualified.reduce((s, x) => s + x.avg, 0);
+      const normed = qualified.map(x => ({ name: x.name, pct: total > 0 ? x.avg / total * 100 : 0 }));
+
+      const blues = [
+        '#1A5FA8','#2171C2','#3A86D4','#4A90D9','#5BA0DE',
+        '#6AAFE3','#7BB3E0','#8EC4EA','#A0D0F0','#B5DEF5',
+      ];
+      const colors = normed.map((_, i) => blues[i % blues.length]);
+
+      if (_charts.composition) _charts.composition.destroy();
+      _charts.composition = new Chart(document.getElementById('chart-composition'), {
+        type: 'doughnut',
+        data: {
+          labels: normed.map(x => x.name),
+          datasets: [{
+            data: normed.map(x => x.pct.toFixed(1)),
+            backgroundColor: colors,
+            borderWidth: 2,
+            borderColor: '#FFFFFF',
+          }],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` ${ctx.label}: ${Number(ctx.raw).toFixed(1)}%`,
+              },
+            },
+          },
+        },
+      });
+
+      legendEl.innerHTML = normed.map((x, i) => `
+        <div class="chart-legend-item">
+          <div class="chart-legend-dot" style="background:${colors[i]}"></div>
+          <span>${esc(x.name)} <span style="color:var(--muted)">${x.pct.toFixed(1)}%</span></span>
+        </div>`).join('');
+    }
+
+    // ── Section 4: Most Loved Materials (stacked horizontal bar) ──────────────────
+    function renderStarredChart() {
+      const s1 = {}, s2 = {}, s3 = {};
+      allSessions.forEach(s => {
+        Object.entries(s.materialRatings || {}).forEach(([mat, r]) => {
+          const rv = Number(r);
+          if (rv === 1) s1[mat] = (s1[mat] || 0) + 1;
+          if (rv === 2) s2[mat] = (s2[mat] || 0) + 1;
+          if (rv === 3) s3[mat] = (s3[mat] || 0) + 1;
+        });
+      });
+
+      const wrapEl = document.getElementById('wrap-starred');
+      const allMats = new Set([...Object.keys(s1), ...Object.keys(s2), ...Object.keys(s3)]);
+      const scored  = [...allMats].map(m => ({
+        name: m,
+        s1: s1[m]||0, s2: s2[m]||0, s3: s3[m]||0,
+        score: (s3[m]||0)*3 + (s2[m]||0)*2 + (s1[m]||0),
+      })).sort((a,b) => b.score - a.score);
+
+      if (scored.length === 0) {
+        wrapEl.innerHTML = '<div class="no-data" style="padding:20px 0">No ratings yet</div>';
+        return;
+      }
+
+      if (!wrapEl.querySelector('canvas')) {
+        const cv = document.createElement('canvas');
+        cv.id = 'chart-starred';
+        wrapEl.innerHTML = '';
+        wrapEl.appendChild(cv);
+      }
+
+      wrapEl.style.height = Math.max(scored.length * 34 + 70, 180) + 'px';
+
+      if (_charts.starred) _charts.starred.destroy();
+      _charts.starred = new Chart(document.getElementById('chart-starred'), {
+        type: 'bar',
+        data: {
+          labels: scored.map(m => m.name),
+          datasets: [
+            { label: '★★★', data: scored.map(m => m.s3), backgroundColor: '#5BAD6F', borderRadius: 3, stack: 'r' },
+            { label: '★★',  data: scored.map(m => m.s2), backgroundColor: '#8BC9A0', borderRadius: 0, stack: 'r' },
+            { label: '★',   data: scored.map(m => m.s1), backgroundColor: '#C1E4CB', borderRadius: 3, stack: 'r' },
+          ],
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              display: true,
+              position: 'top',
+              labels: { font: { family: 'Jost', size: 11 }, color: '#8A8070', boxWidth: 12, boxHeight: 12 },
+            },
+            tooltip: {
+              filter: (item) => item.datasetIndex === 0,
+              callbacks: {
+                label: (ctx) => {
+                  const m = scored[ctx.dataIndex];
+                  return ` ★★★ ${m.s3} · ★★ ${m.s2} · ★ ${m.s1}`;
+                },
+              },
+            },
+          },
+          scales: {
+            x: {
+              stacked: true,
+              grid: { color: 'rgba(0,0,0,0.05)' },
+              ticks: { font: { family: 'Jost', size: 11 }, color: '#8A8070', stepSize: 1 },
+              title: { display: true, text: 'Ratings', font: { family: 'Jost', size: 11 }, color: '#B0A898' },
+            },
+            y: {
+              stacked: true,
+              grid: { display: false },
+              ticks: { font: { family: 'Jost', size: 11 }, color: '#2C2C2C' },
+            },
+          },
+        },
+      });
+    }
+
+    // ── Color clustering helpers ──────────────────────────────────────────────────
+    function _hexToRgb(hex) {
+      const h = hex.replace('#', '');
+      return {
+        r: parseInt(h.slice(0, 2), 16) || 0,
+        g: parseInt(h.slice(2, 4), 16) || 0,
+        b: parseInt(h.slice(4, 6), 16) || 0,
+      };
+    }
+    function _rgbToHex(rgb) {
+      return '#' + [rgb.r, rgb.g, rgb.b]
+        .map(x => Math.round(x).toString(16).padStart(2, '0'))
+        .join('').toUpperCase();
+    }
+    function _colorDist(a, b) {
+      return Math.sqrt((a.r-b.r)**2 + (a.g-b.g)**2 + (a.b-b.b)**2);
+    }
+    // Greedy nearest-centre clustering in RGB space.
+    // threshold=30 means colors within Euclidean distance 30 collapse into one swatch.
+    function clusterColors(hexList, threshold = 30) {
+      const clusters = []; // [{center:{r,g,b}, hexes:[...], count:n}]
+      for (const hex of hexList) {
+        const rgb = _hexToRgb(hex);
+        let best = null, bestDist = Infinity;
+        for (const cl of clusters) {
+          const d = _colorDist(rgb, cl.center);
+          if (d < bestDist) { bestDist = d; best = cl; }
+        }
+        if (best && bestDist < threshold) {
+          best.hexes.push(hex);
+          best.count++;
+          // Update center = running average
+          best.center = {
+            r: best.center.r + (rgb.r - best.center.r) / best.count,
+            g: best.center.g + (rgb.g - best.center.g) / best.count,
+            b: best.center.b + (rgb.b - best.center.b) / best.count,
+          };
+        } else {
+          clusters.push({ center: { ...rgb }, hexes: [hex], count: 1 });
+        }
+      }
+      return clusters.sort((a, b) => b.count - a.count);
+    }
+
+    // ── Section 5: Color Associations (swatches, clustered) ───────────────────────
+    function renderColorSwatches() {
+      document.getElementById('stats-colors').innerHTML = COLOR_MATERIALS.map(mat => {
+        const colors = allSessions
+          .map(s => (s.colorAssociations || {})[mat])
+          .filter(Boolean)
+          .map(normalizeColor);
+
+        let swatchesHtml;
+        if (colors.length === 0) {
+          swatchesHtml = '<span style="font-size:11px;color:var(--muted);font-style:italic">No colors recorded yet</span>';
+        } else {
+          const clusters = clusterColors(colors, 30);
+          swatchesHtml = clusters.map(cl => {
+            const repColor = _rgbToHex(cl.center);
+            const title = cl.count === 1
+              ? repColor
+              : `${cl.count} similar colors grouped (${cl.hexes.join(', ')})`;
+            const badge = cl.count > 1
+              ? `<span style="
+                  position:absolute;top:-4px;right:-4px;
+                  background:var(--dark-bg);color:white;
+                  font-size:8px;font-weight:700;
+                  border-radius:50%;width:14px;height:14px;
+                  display:flex;align-items:center;justify-content:center;
+                  line-height:1;font-family:'Jost',sans-serif;
+                ">${cl.count}</span>`
+              : '';
+            return `<div style="position:relative;flex-shrink:0" title="${esc(title)}">
+              <div class="color-swatch-sq" style="background:${esc(repColor)}"></div>
+              ${badge}
+            </div>`;
+          }).join('');
+        }
+
+        return `
+          <div class="color-material-block">
+            <div class="color-material-name">
+              ${esc(mat)}<span class="color-material-count">${colors.length} participant${colors.length !== 1 ? 's' : ''}</span>
+            </div>
+            <div class="color-swatch-strip">${swatchesHtml}</div>
+          </div>`;
+      }).join('');
+    }
+
+    // ── Section 6: Accord Results (custom bars) ────────────────────────────────────
+    function renderAccordBars() {
+      document.getElementById('stats-accords').innerHTML =
+        Object.entries(ACCORDS).map(([aName, meta]) => {
+          let correct = 0, wrong = 0, total = 0;
+          allSessions.forEach(s => {
+            const ans = (s.accordAnswers || {})[aName];
+            if (!ans) return;
+            total++;
+            ans === meta.correct ? correct++ : wrong++;
+          });
+          const pct = total > 0 ? Math.round(correct / total * 100) : 0;
+          return `
+          <div class="accord-perf-row">
+            <div class="accord-perf-label">
+              <span class="accord-perf-name">${esc(aName)}</span>
+              <span class="accord-perf-pct">${total === 0 ? '—' : pct + '% correct'}</span>
+            </div>
+            <div class="accord-perf-bar-bg">
+              <div class="accord-perf-bar-fill" style="width:${pct}%"></div>
+            </div>
+            <div style="font-size:10px;color:var(--muted);margin-top:3px">
+              ${total === 0
+                ? '<em>No answers recorded yet</em>'
+                : `${correct} correct · ${wrong} wrong · ${total} total`}
+            </div>
+          </div>`;
+        }).join('');
+    }
+
+    // ── Controls wiring ─────────────────────────────────────────────────────────
+    let debounce;
+    document.getElementById('q-search').addEventListener('input', () => {
+      clearTimeout(debounce);
+      debounce = setTimeout(render, 180);
+    });
+    ['q-date','q-base','q-status'].forEach(id => {
+      document.getElementById(id).addEventListener('change', render);
+    });
+    document.getElementById('btn-clear').addEventListener('click', () => {
+      document.getElementById('q-search').value = '';
+      document.getElementById('q-date').value   = '';
+      document.getElementById('q-base').value   = '';
+      document.getElementById('q-status').value = '';
+      render();
+    });
+  </script>
+
+</body>
+</html>

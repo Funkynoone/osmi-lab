@@ -1,0 +1,8 @@
+{
+  "name": "osmi-web-tests",
+  "private": true,
+  "description": "Node tests for osmi_color_family.js and the master page's colour popularity",
+  "scripts": {
+    "test": "node --test"
+  }
+}

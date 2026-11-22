@@ -1,0 +1,1767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Osmi Lab — Master</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:         #F5F0E8;
+      --card:       #FFFFFF;
+      --dark:       #2C2C2C;
+      --gold:       #C9963A;
+      --gold-dim:   rgba(201,150,58,0.18);
+      --gold-faint: rgba(201,150,58,0.07);
+      --text:       #2C2C2C;
+      --muted:      #8A8070;
+      --border:     rgba(44,44,44,0.10);
+      --green:      #4CAF50;
+      --red:        #E57373;
+      --radius:     14px;
+      --shadow:     0 2px 14px rgba(44,44,44,0.07);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Jost', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ── Header ──────────────────────────────────────────────────────────────── */
+    .header {
+      background: var(--dark);
+      padding: 16px 40px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .h-logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 20px;
+      color: var(--gold);
+      letter-spacing: 3.5px;
+      font-weight: 500;
+    }
+    .h-sep  { width: 1px; height: 20px; background: rgba(255,255,255,0.15); }
+    .h-title {
+      font-size: 11px;
+      color: rgba(255,255,255,0.45);
+      letter-spacing: 3px;
+      font-weight: 500;
+      text-transform: uppercase;
+    }
+    .h-spacer { flex: 1; }
+    .live-badge {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12px;
+      color: rgba(255,255,255,0.55);
+    }
+    .live-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 6px var(--green);
+      animation: pulse-dot 2s ease-in-out infinite;
+    }
+    @keyframes pulse-dot { 0%,100%{opacity:1} 50%{opacity:0.35} }
+
+    /* ── Grid ────────────────────────────────────────────────────────────────── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+      gap: 22px;
+      padding: 28px 32px;
+      align-items: start;
+    }
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 90px 0;
+      color: var(--muted);
+      font-size: 14px;
+      font-style: italic;
+    }
+
+    /* ── Card ────────────────────────────────────────────────────────────────── */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: box-shadow 0.3s;
+    }
+    .card:hover { box-shadow: 0 4px 28px rgba(44,44,44,0.11); }
+    .card-ready {
+      border-color: var(--gold);
+      animation: card-glow 2s ease-in-out infinite;
+    }
+    @keyframes card-glow {
+      0%,100% { box-shadow: 0 0 0 2px var(--gold-dim), var(--shadow); }
+      50%      { box-shadow: 0 0 0 3px rgba(201,150,58,0.35), var(--shadow); }
+    }
+
+    /* ── Card header ─────────────────────────────────────────────────────────── */
+    .card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 18px 18px 14px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(135deg, #FDFAF5 0%, #FFFFFF 100%);
+    }
+    .card-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 24px;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.15;
+    }
+    .card-perfume {
+      font-size: 11px;
+      color: var(--gold);
+      letter-spacing: 0.5px;
+      margin-top: 3px;
+      font-style: italic;
+    }
+    .card-meta { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .btn-remove {
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 20px;
+      line-height: 1;
+      color: rgba(44,44,44,0.22);
+      padding: 0 2px;
+      transition: color 0.2s;
+    }
+    .btn-remove:hover { color: var(--red); }
+
+    /* ── Stage badges ────────────────────────────────────────────────────────── */
+    .stage {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 1.2px;
+      padding: 3px 9px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .s-welcome         { background: #F0F0F0;           color: #888; }
+    .s-materials       { background: #E3F0FF;           color: #3A7BD5; }
+    .s-accords         { background: #F3E8FF;           color: #7B4BAF; }
+    .s-colors          { background: #FFF3E0;           color: #E8920A; }
+    .s-formula         { background: #E8F5E9;           color: #388E3C; }
+    .s-formula-builder { background: #FFFDE7;           color: #F57F17; }
+    .s-summary         { background: var(--gold-dim);   color: var(--gold); }
+    .s-done            { background: #E8F5E9;           color: #2E7D32; }
+    .s-completed       { background: #C8E6C9;           color: #1B5E20; }
+
+    /* ── Section ─────────────────────────────────────────────────────────────── */
+    .section {
+      padding: 12px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section:last-child { border-bottom: none; }
+    .sec-label {
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 9px;
+    }
+    .sec-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 9px;
+    }
+    .base-pill {
+      font-size: 10px;
+      background: var(--gold-faint);
+      color: var(--gold);
+      border: 1px solid var(--gold-dim);
+      border-radius: 10px;
+      padding: 2px 9px;
+      letter-spacing: 0.3px;
+    }
+
+    /* ── Preferences ─────────────────────────────────────────────────────────── */
+    .rating-tier {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 5px;
+    }
+    .rating-tier:last-child { margin-bottom: 0; }
+    .r-stars { font-size: 12px; color: var(--gold); min-width: 34px; }
+    .r-mats  { font-size: 12px; color: var(--text); line-height: 1.5; }
+
+    /* ── Accords ─────────────────────────────────────────────────────────────── */
+    .accords-grid { display: flex; flex-direction: column; gap: 5px; }
+    .accord-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .accord-q {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+    .accord-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    .accord-ok  { background: #E8F5E9; color: #2E7D32; }
+    .accord-bad { background: #FFEBEE; color: #C62828; }
+    .ac-icon { font-size: 11px; }
+
+    /* ── Colors ──────────────────────────────────────────────────────────────── */
+    .colors-row { display: flex; gap: 14px; flex-wrap: wrap; }
+    .color-item { display: flex; flex-direction: column; align-items: center; gap: 5px; }
+    .color-swatch {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.7);
+      box-shadow: 0 1px 5px rgba(0,0,0,0.18);
+    }
+    .color-swatch.empty {
+      background: transparent;
+      border: 2px dashed #C9C2B6;
+      box-shadow: none;
+    }
+    .color-label.empty { opacity: 0.55; }
+    .color-label {
+      font-size: 9px;
+      color: var(--muted);
+      text-align: center;
+      max-width: 50px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* ── Participant formula reference ───────────────────────────────────────── */
+    .ref-list {
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+    }
+    .ref-item { white-space: nowrap; }
+
+    /* ── Formula ─────────────────────────────────────────────────────────────── */
+    .formula-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .formula-table th {
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      padding: 4px 4px 7px;
+      text-align: left;
+    }
+    .formula-table th:last-child,
+    .formula-table td:last-child { text-align: center; }
+    .formula-table td { padding: 3px 4px; vertical-align: middle; }
+    .formula-table tbody tr:hover td { background: var(--gold-faint); }
+    .mat-name {
+      color: var(--text);
+      font-weight: 500;
+      max-width: 155px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .mat-dil  { color: var(--muted); font-size: 10px; white-space: nowrap; }
+    .mat-pct  { color: var(--muted); font-size: 11px; min-width: 38px; }
+    .gram-input {
+      width: 62px;
+      padding: 3px 6px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 12px;
+      font-family: 'Jost', sans-serif;
+      text-align: right;
+      background: transparent;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .gram-input:focus { border-color: var(--gold); background: #FFFDF7; }
+    .btn-rm-mat {
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: rgba(44,44,44,0.22);
+      font-size: 15px;
+      line-height: 1;
+      padding: 0 3px;
+      transition: color 0.2s;
+    }
+    .btn-rm-mat:hover { color: var(--red); }
+    .formula-total {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+    .formula-empty {
+      font-size: 12px;
+      color: var(--muted);
+      font-style: italic;
+      margin-bottom: 10px;
+    }
+
+    /* ── Add material row ────────────────────────────────────────────────────── */
+    .add-row { display: flex; gap: 6px; align-items: center; }
+    .add-select {
+      flex: 1;
+      min-width: 0;
+      padding: 5px 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      font-family: 'Jost', sans-serif;
+      background: white;
+      color: var(--text);
+      outline: none;
+      cursor: pointer;
+    }
+    .add-select:focus { border-color: var(--gold); }
+    .add-custom {
+      flex: 1;
+      min-width: 0;
+      padding: 5px 8px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      font-family: 'Jost', sans-serif;
+      background: white;
+      color: var(--text);
+      outline: none;
+    }
+    .add-custom::placeholder { color: var(--muted); }
+    .add-custom:focus { border-color: var(--gold); }
+    .add-g {
+      width: 62px;
+      padding: 5px 6px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      font-family: 'Jost', sans-serif;
+      text-align: right;
+      outline: none;
+      color: var(--text);
+    }
+    .add-g:focus { border-color: var(--gold); }
+    .btn-add {
+      background: var(--dark);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 5px 13px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      font-family: 'Jost', sans-serif;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.2s;
+    }
+    .btn-add:hover { background: #444; }
+
+    /* ── Save indicator ──────────────────────────────────────────────────────── */
+    .save-ind {
+      font-size: 10px;
+      color: var(--muted);
+      text-align: right;
+      min-height: 14px;
+      margin-top: 4px;
+      transition: opacity 0.3s;
+    }
+    .save-ind.saving { color: var(--gold); }
+    .save-ind.saved  { color: var(--green); }
+
+    /* ── Finish button ───────────────────────────────────────────────────────── */
+    .formula-actions { padding-top: 10px; }
+    .btn-finish {
+      width: 100%;
+      padding: 11px 16px;
+      background: var(--gold);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'Jost', sans-serif;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-finish:hover:not(:disabled) { background: #b8862e; }
+    .btn-finish:disabled {
+      background: #C4B89A;
+      cursor: default;
+      opacity: 0.8;
+    }
+    .btn-finish.btn-done { background: var(--green); }
+
+    /* ── Toasts ──────────────────────────────────────────────────────────────── */
+    .toast-wrap {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 9999;
+      pointer-events: none;
+    }
+    .toast {
+      background: var(--dark);
+      color: white;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 13px;
+      max-width: 320px;
+      box-shadow: 0 4px 18px rgba(0,0,0,0.25);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.3s, transform 0.3s;
+      pointer-events: auto;
+      border-left: 3px solid var(--gold);
+    }
+    .toast.toast-show    { opacity: 1; transform: translateY(0); }
+    .toast.toast-success { border-left-color: var(--green); }
+    .toast.toast-warn    { border-left-color: #FF9800; }
+
+    /* ── Header buttons ──────────────────────────────────────────────────────── */
+    .h-btn {
+      font-family: 'Jost', sans-serif;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.6px;
+      color: rgba(255,255,255,0.8);
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 8px;
+      padding: 6px 14px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+    .h-btn:hover { background: rgba(255,255,255,0.16); }
+    .h-btn[aria-pressed="true"] {
+      background: var(--gold);
+      border-color: var(--gold);
+      color: var(--dark);
+    }
+    .h-hint { font-size: 11px; color: rgba(255,255,255,0.35); }
+    body.is-fullscreen .h-hint { display: none; }
+
+    /* ── Overview mode: read-only wall view of up to 4 participants ──────────── */
+    .overview { display: none; }
+    body.overview-on {
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    body.overview-on .grid   { display: none; }
+    body.overview-on .header { padding: 10px 28px; flex: none; }
+    body.overview-on .overview {
+      /* One size unit drives all text, so everything scales with window height. */
+      --u: clamp(13px, 2.05vh, 24px);
+      font-size: var(--u);
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(var(--ov-cols, 1), minmax(0, 1fr));
+      gap: 0.8em;
+      padding: 0.8em 1em 1em;
+      position: relative;
+    }
+    .ov-col {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      min-width: 0;
+      overflow-y: auto;
+      container-type: inline-size;   /* lets the grids below react to the column's own width */
+    }
+    .ov-ready { border-color: var(--gold); }
+    .ov-head {
+      padding: 0.7em 0.9em 0.6em;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(135deg, #FDFAF5 0%, #FFFFFF 100%);
+      flex: none;
+    }
+    .ov-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5em;
+      font-weight: 500;
+      line-height: 1.1;
+      overflow-wrap: anywhere;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;           /* a very long name never takes more than 2 lines */
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .ov-stage   { font-size: 0.6em; margin-top: 0.5em; display: inline-block; }
+    .ov-perfume { font-size: 0.7em; color: var(--gold); font-style: italic; margin-top: 0.25em; }
+    .ov-sec {
+      padding: 0.6em 0.9em;
+      border-bottom: 1px solid var(--border);
+      flex: none;
+    }
+    .ov-label {
+      font-size: 0.55em;
+      font-weight: 600;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.6em;
+    }
+    /* Colours and accords: a tidy 2 x 2 block in a narrow column, four in a row when wide. */
+    .ov-colors {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.6em 0.5em;
+    }
+    @container (min-width: 25em) {
+      .ov-colors { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .ov-color { display: flex; flex-direction: column; align-items: center; gap: 0.3em; min-width: 0; }
+    .ov-swatch {
+      width: min(100%, 5.4em);
+      aspect-ratio: 1;
+      border-radius: 50%;
+      border: 0.14em solid rgba(255,255,255,0.75);
+      box-shadow: 0 0.08em 0.4em rgba(0,0,0,0.22);
+    }
+    .ov-swatch.empty { background: transparent; border: 0.14em dashed #C9C2B6; box-shadow: none; }
+    .ov-color-label  { font-size: 0.8em; color: var(--muted); text-align: center; line-height: 1.15; overflow-wrap: anywhere; }
+    .ov-color-label.empty { opacity: 0.55; }
+    .ov-accords {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.4em 0.5em;
+    }
+    @container (min-width: 56em) {
+      .ov-accords { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .ov-accord   { display: flex; align-items: center; gap: 0.5em; min-width: 0; }
+    .ov-accord-n { font-size: 0.65em; color: var(--muted); width: 1em; text-align: center; flex: none; }
+    .ov-pill {
+      font-size: 1em;
+      padding: 0.25em 0.7em;
+      border-radius: 1em;
+      white-space: normal;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+    .ov-pill-empty { display: inline-flex; color: #C9C2B6; border: 1px dashed #C9C2B6; }
+    .ov-ratings {
+      flex: 1 1 0;
+      min-height: 8em;
+      display: flex;
+      flex-direction: column;
+      border-bottom: none;
+    }
+    .ov-ratings-scroll { flex: 1; min-height: 0; overflow-y: auto; }
+    .ov-tier { margin-bottom: 0.5em; gap: 0.5em; }
+    .overview .r-stars { font-size: 1em; min-width: 2.6em; }
+    .overview .r-mats  { font-size: 0.95em; line-height: 1.35; }
+    .ov-none  { color: var(--muted); font-style: italic; font-size: 0.9em; }
+    .ov-empty {
+      grid-column: 1 / -1;
+      align-self: center;
+      justify-self: center;
+      color: var(--muted);
+      font-style: italic;
+      font-size: 1.2em;
+    }
+    /* With fewer participants there is more room, so everything gets bigger. */
+    body.overview-on .overview[data-cols="1"] { --u: clamp(15px, 2.7vh, 30px); }
+    body.overview-on .overview[data-cols="2"] { --u: clamp(14px, 2.4vh, 28px); }
+    .overview[data-cols="1"] .ov-swatch { width: min(100%, 8.5em); }
+    .overview[data-cols="2"] .ov-swatch { width: min(100%, 7em); }
+    .overview[data-cols="3"] .ov-swatch { width: min(100%, 6em); }
+    .ov-more { position: absolute; right: 1.2em; bottom: 0.3em; font-size: 0.6em; color: var(--muted); }
+
+    /* ── Colour popularity: share chose the same colour family ───────────────── */
+    .cp-pct {
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--gold);
+      min-height: 12px;
+      line-height: 12px;
+      letter-spacing: 0.2px;
+      text-align: center;
+    }
+    .cp-pct.few { color: var(--muted); font-style: italic; font-weight: 500; }
+    .ov-pct { font-size: 0.8em; min-height: 1.25em; line-height: 1.25em; }
+
+    .cp { padding: 4px 32px 44px; }
+    .cp-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px 22px 16px;
+    }
+    .cp-title {
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .cp-sub { font-size: 11px; color: var(--muted); margin: 3px 0 14px; }
+    .cp-items { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; }
+    .cp-item { border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; background: #FDFAF5; }
+    .cp-mat  { font-size: 11px; font-weight: 600; letter-spacing: 0.6px; color: var(--muted); text-transform: uppercase; margin-bottom: 8px; }
+    .cp-top  { display: flex; align-items: center; gap: 9px; }
+    .cp-dot  { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgba(0,0,0,0.18); flex: none; }
+    .cp-fam  { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 500; text-transform: capitalize; }
+    .cp-big  { font-size: 18px; font-weight: 600; color: var(--gold); margin-left: auto; }
+    .cp-second { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .cp-n    { font-size: 11px; color: var(--muted); margin-top: 6px; }
+    .cp-few  { color: #B26A00; font-weight: 600; }
+    .cp-none { font-size: 13px; color: var(--muted); font-style: italic; }
+
+    .dc { margin-top: 14px; border-top: 1px solid var(--border); padding-top: 10px; }
+    .dc > summary { cursor: pointer; font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0.4px; }
+    .dc-body { font-size: 12px; margin-top: 10px; line-height: 1.5; }
+    .dc-table { border-collapse: collapse; width: 100%; margin-top: 8px; }
+    .dc-table th, .dc-table td { text-align: left; padding: 5px 10px 5px 0; vertical-align: top; border-bottom: 1px solid var(--border); }
+    .dc-table th { font-size: 10px; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); }
+    .dc-err { color: #C62828; }
+
+    /* In Overview mode the popularity summary becomes a slim strip under the columns. */
+    body.overview-on .cp { flex: none; padding: 0 1em 0.7em; font-size: clamp(11px, 1.65vh, 17px); }
+    body.overview-on .cp-card { padding: 0.5em 0.8em; box-shadow: none; }
+    body.overview-on .cp-title, body.overview-on .cp-sub, body.overview-on .dc { display: none; }
+    body.overview-on .cp-items { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6em; }
+    body.overview-on .cp-item { padding: 0.35em 0.6em; }
+    body.overview-on .cp-mat { font-size: 0.7em; margin-bottom: 0.2em; }
+    body.overview-on .cp-dot { width: 1.2em; height: 1.2em; }
+    body.overview-on .cp-fam { font-size: 1.3em; }
+    body.overview-on .cp-big { font-size: 1.1em; }
+    body.overview-on .cp-second, body.overview-on .cp-n { font-size: 0.8em; margin-top: 0.15em; }
+    @media (max-width: 760px) { .cp { padding: 4px 14px 30px; } }
+  </style>
+</head>
+<body>
+
+<header class="header">
+  <div class="h-logo">osmi.lab</div>
+  <div class="h-sep"></div>
+  <div class="h-title">Master</div>
+  <div class="h-spacer"></div>
+  <button class="h-btn" id="btn-overview" type="button" aria-pressed="false"
+          title="Switch between the normal view and the overview of up to 4 participants">Overview</button>
+  <button class="h-btn" id="btn-fullscreen" type="button"
+          title="Full screen (F11 also works)">Full screen</button>
+  <span class="h-hint">F11 also works</span>
+  <div class="live-badge">
+    <span class="live-dot"></span>
+    <span id="count-label">0 active</span>
+  </div>
+</header>
+
+<div class="toast-wrap" id="toasts"></div>
+
+<main class="grid" id="grid">
+  <div class="empty-state">Waiting for participants…</div>
+</main>
+
+<section class="overview" id="overview" aria-label="Overview of up to 4 participants"></section>
+
+<footer class="cp" id="color-pop" aria-label="Colour popularity"></footer>
+
+<script type="module">
+  import { initializeApp } from
+    'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+  import { getFirestore, collection, query, where, onSnapshot, getDocs, doc, updateDoc, serverTimestamp }
+    from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+  // ── Firebase ─────────────────────────────────────────────────────────────────
+  const app = initializeApp({
+    apiKey:     'AIzaSyCvyVH2waf9-XJJG9ZHF0rqJ36ko9zdMAw',
+    authDomain: 'osmi-lab.firebaseapp.com',
+    projectId:  'osmi-lab',
+  });
+  const db = getFirestore(app);
+
+  // ── Constants ────────────────────────────────────────────────────────────────
+  const ALL_MATS = [
+    'Bergamot EO','Ambroxan','Green Mandarin','Heliotropex','Ethyl Maltol','Veramoss','Safraleine',
+    'Phenyl Ethyl Alcohol','Cedramber','Iso E Super','Habanolide','Bacdanol',
+    'Coumarin','Vanillin','Castoreum',
+    'Cassis Base 435B','Gamma Octalactone','Cedarwood Texas EO','Methyl Anthranilate',
+    'Patchouli EO',
+  ];
+
+  const DIL_MAP = {
+    'Safraleine':'1%', 'Castoreum':'1%', 'Cassis Base 435B':'1%', 'Stemone':'1%',
+    'Labdanum Abs':'5%',
+  };
+  // Kit material → fixed label. Custom material → % parsed from its name
+  // (e.g. "Rose Abs 5%" → "5%"), otherwise 10% default.
+  const dilOf = m => {
+    if (DIL_MAP[m]) return DIL_MAP[m];
+    const match = /(\d+(?:[.,]\d+)?)\s*%/.exec(m);
+    if (match) {
+      const pct = parseFloat(match[1].replace(',', '.'));
+      if (pct > 0 && pct <= 100) return (pct % 1 === 0 ? pct.toFixed(0) : pct.toFixed(1)) + '%';
+    }
+    return '10%';
+  };
+
+  const BASES = {
+    'Le Male': {
+      'Dihydromyrcenol': 3.5, 'Coumarin': 1.51,
+      'A-Iso Methyl Ionone': 1.24, 'Vanillin': 0.5,
+    },
+    '4160 Tuesdays': {
+      'Bergamot EO': 2.1, 'Cedramber': 2.1,
+      'Iso E Super': 2.1, 'Vanillin': 0.25,
+    },
+  };
+
+  const ACCORDS = [
+    { name: 'Wild Strawberry', correct: 'strawberry',
+      labels: { strawberry: 'Wild Strawberry', banana: 'Banana', apricot: 'Apricot' } },
+    { name: 'Pineapple',       correct: 'pineapple',
+      labels: { pear: 'Pear', mango: 'Mango', pineapple: 'Pineapple' } },
+    { name: 'Melon',           correct: 'melon',
+      labels: { blueberry: 'Blueberry', fig: 'Fig', melon: 'Melon' } },
+    { name: 'Coca Cola',       correct: 'cocacola',
+      labels: { fanta: 'Fanta', cocacola: 'Coca Cola', sprite: 'Sprite' } },
+  ];
+
+  // Colour materials, in the order they are always shown. = kColorMaterials in
+  // lib/models/session_data.dart (keep the two in step).
+  const COLOR_MATERIALS = ['Bergamot EO', 'Ambroxan', 'Methyl Anthranilate', 'Gamma Octalactone'];
+
+  // ── State ────────────────────────────────────────────────────────────────────
+  const _sessions   = new Map(); // id → Firestore data
+  const _prevSnap   = new Map(); // id → { participantFinished, emailSent, masterFinished }
+  const _formulas   = new Map(); // id → { mat: grams } — local editing state
+  const _saveTimers = new Map(); // id → setTimeout handle
+
+  // ── Utils ────────────────────────────────────────────────────────────────────
+  function esc(s) {
+    return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // Stored colour -> '#rrggbb', or null if unreadable. Formats: "#RRGGBB" (current),
+  // "RRGGBB", "#AARRGGBB", and decimal ARGB integers with or without a leading
+  // "#" (older app versions). Decimal is only recognised at 9+ digits, so a hex
+  // colour made only of digits (e.g. #808080) is read as hex.
+  function normalizeColor(v) {
+    if (v === null || v === undefined) return null;
+    let body = String(v).trim();
+    if (body.startsWith('#')) body = body.slice(1);
+    if (/^\d{9,10}$/.test(body)) {
+      return '#' + (parseInt(body, 10) & 0xFFFFFF).toString(16).padStart(6, '0');
+    }
+    if (/^[0-9a-fA-F]{8}$/.test(body)) return '#' + body.slice(2).toLowerCase();
+    if (/^[0-9a-fA-F]{6}$/.test(body))  return '#' + body.toLowerCase();
+    return null;
+  }
+
+  // A session's colours in a fixed order: the four COLOR_MATERIALS first (an empty
+  // slot, hex null, where one is missing), then any other materials found in the
+  // data (older sessions) in stored order, so no old data is hidden.
+  function orderedColorSlots(colors) {
+    colors = colors || {};
+    const slot = (m) => ({ material: m, raw: colors[m], hex: normalizeColor(colors[m]) });
+    return [
+      ...COLOR_MATERIALS.map(slot),
+      ...Object.keys(colors).filter(m => !COLOR_MATERIALS.includes(m)).map(slot),
+    ];
+  }
+
+  // A session's ratings grouped by star tier (3, 2, 1), including rated materials
+  // that are no longer in the kit (older sessions rated e.g. Eugenol).
+  function ratingTiers(ratings) {
+    ratings = ratings || {};
+    const ratedMats = [...ALL_MATS, ...Object.keys(ratings).filter(m => !ALL_MATS.includes(m))];
+    return {
+      tier3: ratedMats.filter(m => ratings[m] === 3),
+      tier2: ratedMats.filter(m => ratings[m] === 2),
+      tier1: ratedMats.filter(m => ratings[m] === 1),
+    };
+  }
+
+  // The accords in fixed order: what was chosen, and whether it is the correct one.
+  function accordViews(accords) {
+    accords = accords || {};
+    return ACCORDS.map(a => {
+      const chosen = accords[a.name];
+      if (!chosen) return { name: a.name, answered: false, ok: false, label: '' };
+      return {
+        name: a.name, answered: true, ok: chosen === a.correct,
+        label: (a.labels && a.labels[chosen]) || chosen || '?',
+      };
+    });
+  }
+
+  function inferStage(d) {
+    if (d.participantFinished) return { label:'Completed',       cls:'s-completed' };
+    if (d.emailSent)           return { label:'Done',            cls:'s-done' };
+    if (d.masterFinished)      return { label:'Summary',         cls:'s-summary' };
+    const mf = d.masterFormula || {};
+    if (Object.keys(mf).length) return { label:'Formula Builder',cls:'s-formula-builder' };
+    if (d.chosenBase)          return { label:'Formula',         cls:'s-formula' };
+    const aa = d.accordAnswers || {};
+    if (Object.keys(aa).length) return { label:'Accords',        cls:'s-accords' };
+    const mc = d.materialCategories || {};
+    if (Object.keys(mc).length) return { label:'Materials',      cls:'s-materials' };
+    const ca = d.colorAssociations || {};
+    if (Object.keys(ca).length) return { label:'Colors',         cls:'s-colors' };
+    return { label:'Welcome', cls:'s-welcome' };
+  }
+
+  // ── Local formula state ──────────────────────────────────────────────────────
+  function getFormula(id) {
+    if (!_formulas.has(id)) {
+      const d   = _sessions.get(id) || {};
+      const mf  = d.masterFormula || {};
+      if (Object.keys(mf).length) {
+        _formulas.set(id, { ...mf });
+      } else if (d.chosenBase && BASES[d.chosenBase]) {
+        _formulas.set(id, { ...BASES[d.chosenBase] });
+      } else {
+        _formulas.set(id, {});
+      }
+    }
+    return _formulas.get(id);
+  }
+
+  function formulaTotal(f) {
+    return Object.values(f).reduce((s, v) => s + (parseFloat(v) || 0), 0);
+  }
+
+  // ── Firestore save (debounced) ───────────────────────────────────────────────
+  function scheduleSave(id) {
+    if (_saveTimers.has(id)) clearTimeout(_saveTimers.get(id));
+    setSaveInd(id, 'saving');
+    const t = setTimeout(async () => {
+      try {
+        await updateDoc(doc(db,'sessions',id), {
+          masterFormula: _formulas.get(id) || {},
+          formulaUpdatedAt: serverTimestamp(),
+        });
+        setSaveInd(id, 'saved');
+      } catch(e) {
+        console.error('Save failed:', e);
+        setSaveInd(id, '');
+        toast('Auto-save failed — check console', 'warn');
+      }
+      _saveTimers.delete(id);
+    }, 900);
+    _saveTimers.set(id, t);
+  }
+
+  function setSaveInd(id, state) {
+    const el = document.querySelector(`.card[data-id="${id}"] .save-ind`);
+    if (!el) return;
+    el.className = 'save-ind' + (state ? ' ' + state : '');
+    el.textContent = state === 'saving' ? 'Saving…'
+                   : state === 'saved'  ? 'Saved ✓' : '';
+    if (state === 'saved')
+      setTimeout(() => { if (el) { el.className='save-ind'; el.textContent=''; }}, 2200);
+  }
+
+  // ── Toasts ───────────────────────────────────────────────────────────────────
+  function toast(msg, type = '') {
+    const wrap = document.getElementById('toasts');
+    const el   = document.createElement('div');
+    el.className = 'toast' + (type ? ' toast-' + type : '');
+    el.textContent = msg;
+    wrap.appendChild(el);
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('toast-show')));
+    setTimeout(() => {
+      el.classList.remove('toast-show');
+      el.addEventListener('transitionend', () => el.remove(), { once: true });
+    }, 4500);
+  }
+
+  // ── In-place totals update (no re-render) ────────────────────────────────────
+  function updateTotalsInPlace(id) {
+    const formula = getFormula(id);
+    const total   = formulaTotal(formula);
+    const section = document.querySelector(`.card[data-id="${id}"] [data-fsec]`);
+    if (!section) return;
+    section.querySelectorAll('tr[data-mat]').forEach(row => {
+      const m   = row.dataset.mat;
+      const g   = parseFloat(formula[m]) || 0;
+      const pct = section.querySelector(`.mat-pct`);
+      const pctCell = row.querySelector('.mat-pct');
+      if (pctCell) pctCell.textContent =
+        total > 0 ? ((g / total) * 100).toFixed(1) + '%' : '0.0%';
+    });
+    const totEl = section.querySelector('.formula-total');
+    if (totEl) totEl.innerHTML = `Total: <strong>${total.toFixed(2)} g</strong>`;
+  }
+
+  // ── Formula section HTML builder ─────────────────────────────────────────────
+  function buildFormulaSectionInner(id, formula, d) {
+    const name    = d.participantName || 'Unknown';
+    const total   = formulaTotal(formula);
+    const entries = Object.entries(formula);
+
+    const tableHTML = entries.length ? `
+      <table class="formula-table">
+        <thead>
+          <tr><th>Material</th><th>Dil</th><th>Grams</th><th>%</th><th></th></tr>
+        </thead>
+        <tbody>
+          ${entries.map(([m, g]) => {
+            const gn  = parseFloat(g) || 0;
+            const pct = total > 0 ? ((gn / total) * 100).toFixed(1) : '0.0';
+            return `<tr data-mat="${esc(m)}">
+              <td class="mat-name" title="${esc(m)}">${esc(m)}</td>
+              <td class="mat-dil">${dilOf(m)}</td>
+              <td class="mat-g">
+                <input class="gram-input" type="number" value="${gn.toFixed(2)}"
+                  min="0" step="0.01"
+                  data-id="${id}" data-mat="${esc(m)}" />
+              </td>
+              <td class="mat-pct">${pct}%</td>
+              <td><button class="btn-rm-mat" data-id="${id}" data-mat="${esc(m)}" title="Remove">×</button></td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+      <div class="formula-total">Total: <strong>${total.toFixed(2)} g</strong></div>
+    ` : `<div class="formula-empty">No materials yet — add below or the base will be used.</div>`;
+
+    const addRow = `
+      <div class="add-row">
+        <select class="add-select" data-id="${id}">
+          <option value="">Kit material…</option>
+          ${ALL_MATS.map(m => `<option value="${m}">${esc(m)}</option>`).join('')}
+        </select>
+        <input class="add-custom" type="text" data-id="${id}" placeholder="custom, e.g. Rose Abs 5%" />
+        <input class="add-g" type="number" value="0.50" min="0" step="0.01"
+          data-id="${id}" placeholder="g" />
+        <button class="btn-add" data-id="${id}">Add</button>
+      </div>
+      <div class="save-ind"></div>
+    `;
+
+    const finishBtn = entries.length ? `
+      <div class="formula-actions">
+        <button class="btn-finish${d.masterFinished ? ' btn-done' : ''}"
+          data-id="${id}"
+          ${d.masterFinished ? 'disabled' : ''}>
+          ${d.masterFinished ? '✓ Formula Finalized' : `Finish ${esc(name)}'s Formula`}
+        </button>
+      </div>` : '';
+
+    return tableHTML + addRow + finishBtn;
+  }
+
+  function refreshFormulaSection(id) {
+    const section = document.querySelector(`.card[data-id="${id}"] [data-fsec]`);
+    if (!section) return;
+    const d       = _sessions.get(id);
+    if (!d) return;
+    const formula = getFormula(id);
+    section.innerHTML = buildFormulaSectionInner(id, formula, d);
+  }
+
+  // ── Full card HTML builder ───────────────────────────────────────────────────
+  function buildCardHTML(id, d) {
+    const stage   = inferStage(d);
+    const name    = d.participantName || 'Unknown';
+    const ratings = d.materialRatings || {};
+    const accords = d.accordAnswers   || {};
+    const colors  = d.colorAssociations || {};
+    const fgrams  = d.formulaGrams    || {};
+    const formula = getFormula(id);
+
+    const { tier3, tier2, tier1 } = ratingTiers(ratings);
+    const hasPref = tier3.length || tier2.length || tier1.length;
+
+    const answeredAccords = accordViews(accords).filter(v => v.answered);
+    const colorSlots      = Object.keys(colors).length ? orderedColorSlots(colors) : [];
+    const refEntries      = Object.entries(fgrams).filter(([,v]) => parseFloat(v) > 0);
+
+    return `
+    <div class="card${d.participantFinished ? ' card-ready' : ''}" data-id="${id}">
+
+      <!-- Header -->
+      <div class="card-head">
+        <div>
+          <div class="card-name">${esc(name)}</div>
+          ${d.perfumeName ? `<div class="card-perfume">"${esc(d.perfumeName)}"</div>` : ''}
+        </div>
+        <div class="card-meta">
+          <span class="stage ${stage.cls}">${stage.label}</span>
+          <button class="btn-remove" data-id="${id}" title="Remove ${esc(name)}">×</button>
+        </div>
+      </div>
+
+      <!-- Preferences -->
+      ${hasPref ? `
+      <div class="section">
+        <div class="sec-label">Preferences</div>
+        ${tier3.length ? `<div class="rating-tier">
+          <span class="r-stars">★★★</span>
+          <span class="r-mats">${tier3.map(esc).join(', ')}</span>
+        </div>` : ''}
+        ${tier2.length ? `<div class="rating-tier">
+          <span class="r-stars">★★</span>
+          <span class="r-mats">${tier2.map(esc).join(', ')}</span>
+        </div>` : ''}
+        ${tier1.length ? `<div class="rating-tier">
+          <span class="r-stars">★</span>
+          <span class="r-mats">${tier1.map(esc).join(', ')}</span>
+        </div>` : ''}
+      </div>` : ''}
+
+      <!-- Accords -->
+      ${answeredAccords.length ? `
+      <div class="section">
+        <div class="sec-label">Accords</div>
+        <div class="accords-row">
+          ${answeredAccords.map(v => {
+            return `<span class="accord-pill ${v.ok ? 'accord-ok' : 'accord-bad'}">
+              <span class="ac-icon">${v.ok ? '✓' : '✗'}</span>${esc(v.label)}
+            </span>`;
+          }).join('')}
+        </div>
+      </div>` : ''}
+
+      <!-- Color associations -->
+      ${colorSlots.length ? `
+      <div class="section">
+        <div class="sec-label">Color Associations</div>
+        <div class="colors-row">
+          ${colorSlots.map(({ material, raw, hex }) => hex
+            ? `<div class="color-item">
+              <div class="cp-pct" data-cp-mat="${esc(material)}" data-cp-raw="${esc(String(raw))}"></div>
+              <div class="color-swatch" style="background:${hex}" title="${hex}"></div>
+              <div class="color-label">${esc(material)}</div>
+            </div>`
+            : `<div class="color-item">
+              <div class="cp-pct"></div>
+              <div class="color-swatch empty" title="${raw == null ? 'no colour chosen' : esc(String(raw))}"></div>
+              <div class="color-label empty">${esc(material)}</div>
+            </div>`).join('')}
+        </div>
+      </div>` : ''}
+
+      <!-- Participant's own formula attempt (reference) -->
+      ${refEntries.length ? `
+      <div class="section">
+        <div class="sec-label">Their Attempt</div>
+        <div class="ref-list">
+          ${refEntries.map(([m, g]) =>
+            `<span class="ref-item">${esc(m)} <strong>${parseFloat(g).toFixed(2)}g</strong></span>`
+          ).join('')}
+        </div>
+      </div>` : ''}
+
+      <!-- Master formula -->
+      <div class="section">
+        <div class="sec-label-row">
+          <div class="sec-label">Master Formula</div>
+          ${d.chosenBase ? `<span class="base-pill">${esc(d.chosenBase)}</span>` : ''}
+        </div>
+        <div data-fsec>
+          ${buildFormulaSectionInner(id, formula, d)}
+        </div>
+      </div>
+
+    </div>`;
+  }
+
+  // ── Event delegation ─────────────────────────────────────────────────────────
+  const grid = document.getElementById('grid');
+
+  // Live gram edit → update totals in place
+  grid.addEventListener('input', e => {
+    if (!e.target.classList.contains('gram-input')) return;
+    const id  = e.target.dataset.id;
+    const mat = e.target.dataset.mat;
+    if (!id || !mat) return;
+    const formula = getFormula(id);
+    formula[mat] = Math.max(0, parseFloat(e.target.value) || 0);
+    updateTotalsInPlace(id);
+  });
+
+  // Commit gram change → schedule Firestore save
+  grid.addEventListener('change', e => {
+    if (!e.target.classList.contains('gram-input')) return;
+    const id = e.target.dataset.id;
+    if (id) scheduleSave(id);
+  });
+
+  // Click dispatcher
+  grid.addEventListener('click', e => {
+
+    // ── Remove material from formula ──────────────────────────────────────────
+    if (e.target.classList.contains('btn-rm-mat')) {
+      const id  = e.target.dataset.id;
+      const mat = e.target.dataset.mat;
+      if (!id || !mat) return;
+      delete getFormula(id)[mat];
+      refreshFormulaSection(id);
+      scheduleSave(id);
+      return;
+    }
+
+    // ── Add material to formula ───────────────────────────────────────────────
+    if (e.target.classList.contains('btn-add')) {
+      const id   = e.target.dataset.id;
+      if (!id) return;
+      const fsec = document.querySelector(`.card[data-id="${id}"] [data-fsec]`);
+      if (!fsec) return;
+      const sel    = fsec.querySelector('.add-select');
+      const custom = fsec.querySelector('.add-custom');
+      const gIn    = fsec.querySelector('.add-g');
+      // Custom name takes priority over the dropdown
+      const mat    = custom?.value.trim() || sel?.value;
+      if (!mat) {
+        if (sel)    sel.style.borderColor    = 'var(--red)';
+        if (custom) custom.style.borderColor = 'var(--red)';
+        return;
+      }
+      // Clear error highlight
+      if (sel)    sel.style.borderColor    = '';
+      if (custom) custom.style.borderColor = '';
+      if (custom) custom.value             = '';
+      const g = Math.max(0, parseFloat(gIn?.value) || 0);
+      const f = getFormula(id);
+      f[mat]  = parseFloat(((f[mat] || 0) + g).toFixed(3));
+      refreshFormulaSection(id);
+      scheduleSave(id);
+      return;
+    }
+
+    // ── Finish formula ────────────────────────────────────────────────────────
+    if (e.target.classList.contains('btn-finish')) {
+      const id = e.target.dataset.id;
+      if (!id || e.target.disabled) return;
+      const d  = _sessions.get(id);
+      const nm = d?.participantName || 'Unknown';
+      if (!confirm(`Finalize ${nm}'s formula? This marks it complete — the participant will see it.`)) return;
+      updateDoc(doc(db,'sessions',id), {
+        masterFinished: true,
+        finishedAt: serverTimestamp(),
+      })
+        .then(() => toast(`${nm}'s formula finalized ✓`, 'success'))
+        .catch(err => { console.error(err); toast('Could not save — check console', 'warn'); });
+      return;
+    }
+
+    // ── Remove participant ────────────────────────────────────────────────────
+    if (e.target.classList.contains('btn-remove')) {
+      const id = e.target.dataset.id;
+      if (!id) return;
+      const d  = _sessions.get(id);
+      const nm = d?.participantName || 'Unknown';
+      if (!confirm(`Remove ${nm} from active sessions? This cannot be undone.`)) return;
+      updateDoc(doc(db,'sessions',id), { active: false })
+        .then(() => toast(`${nm} removed`))
+        .catch(err => { console.error(err); toast('Could not remove — check console', 'warn'); });
+      return;
+    }
+  });
+
+  // ── BEGIN color_family ──────────────────────────────────────────────────────────
+  // Colour families.
+  //
+  // A stored colour is read as RGB, converted to HSL, and then everything is
+  // compared as WHOLE numbers: hue in whole degrees (0-359), saturation S and
+  // lightness L in whole percent. Rounding first means a colour that sits on a
+  // boundary is always decided the same way, whatever tiny float differences the
+  // conversion produces. Boundaries are half-open: a hue exactly on a boundary
+  // belongs to the family that STARTS there (hue 45 is yellow, hue 44 is orange).
+  // The red range wraps round (345-359 and 0-14).
+  //
+  // Checked in this order, the first match wins:
+  //   1. black   L <= 11                                  (very dark)
+  //   2. white   L >= 93, or (L >= 85 and S < 20)         (very light)
+  //   3. grey    S < 12                                   (very low saturation)
+  //   4. brown   hue 15-49 (orange / yellow-orange) and (L < 45, or (S < 50 and L < 70)),
+  //              or a red hue (345-359, 0-14) that is both muted and dark:
+  //              S < 65 and L < 45                        (dark or muted orange / red)
+  //   5. otherwise by hue:
+  //        red     hue 345-359 or 0-14  (but L >= 75 gives pink: pastel red)
+  //        orange  hue 15-44
+  //        yellow  hue 45-69
+  //        green   hue 70-164
+  //        blue    hue 165-254          (no separate teal family: the blue-green band,
+  //                                      hue 165-189 - turquoise, teal, cyan - counts as
+  //                                      blue; only green-leaning hues below 165 stay green)
+  //        purple  hue 255-299          (and hue 300-329 when L < 35: dark magenta)
+  //        pink    hue 300-344
+  //
+  // Stored formats read: "#RRGGBB" (current), "RRGGBB", "#AARRGGBB" (alpha ignored),
+  // and decimal ARGB integers with or without a leading "#" (older app versions).
+  // Decimal is only recognised at 9-10 digits, so an all-digit hex colour such as
+  // #808080 is read as hex. Anything unreadable gives null.
+  const COLOR_FAMILIES = ['red', 'orange', 'yellow', 'green', 'blue',
+    'purple', 'pink', 'brown', 'grey', 'black', 'white'];
+
+  // One representative display colour per family.
+  const FAMILY_COLORS = {
+    red: '#D32F2F', orange: '#F57C00', yellow: '#FDD835', green: '#388E3C',
+    blue: '#1976D2', purple: '#7B1FA2', pink: '#EC407A',
+    brown: '#795548', grey: '#9E9E9E', black: '#111111', white: '#F5F5F5',
+  };
+
+  function colorToRgb(value) {
+    if (value === null || value === undefined) return null;
+    let s = String(value).trim();
+    if (s.startsWith('#')) s = s.slice(1);
+    let n;
+    if (/^\d{9,10}$/.test(s))              n = parseInt(s, 10) & 0xFFFFFF;  // decimal ARGB
+    else if (/^[0-9a-fA-F]{8}$/.test(s))   n = parseInt(s, 16) & 0xFFFFFF;  // AARRGGBB
+    else if (/^[0-9a-fA-F]{6}$/.test(s))   n = parseInt(s, 16);             // RRGGBB
+    else return null;
+    return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+  }
+
+  // -> { H: 0-359, S: 0-100, L: 0-100 }, all whole numbers.
+  function rgbToHsl(rgb) {
+    const R = rgb.r / 255, G = rgb.g / 255, B = rgb.b / 255;
+    const max = Math.max(R, G, B), min = Math.min(R, G, B), d = max - min;
+    const l = (max + min) / 2;
+    let h = 0, s = 0;
+    if (d !== 0) {
+      s = d / (1 - Math.abs(2 * l - 1));
+      if (max === R)      h = ((G - B) / d) % 6;
+      else if (max === G) h = (B - R) / d + 2;
+      else                h = (R - G) / d + 4;
+      h *= 60;
+      if (h < 0) h += 360;
+    }
+    return { H: Math.round(h) % 360, S: Math.round(s * 100), L: Math.round(l * 100) };
+  }
+
+  function colorFamily(value) {
+    const rgb = colorToRgb(value);
+    if (!rgb) return null;
+    const { H, S, L } = rgbToHsl(rgb);
+    if (L <= 11) return 'black';
+    if (L >= 93 || (L >= 85 && S < 20)) return 'white';
+    if (S < 12) return 'grey';
+    const redHue = H >= 345 || H < 15;
+    if (H >= 15 && H < 50 && (L < 45 || (S < 50 && L < 70))) return 'brown';
+    if (redHue && S < 65 && L < 45) return 'brown';
+    if (redHue) return L >= 75 ? 'pink' : 'red';
+    if (H < 45)  return 'orange';
+    if (H < 70)  return 'yellow';
+    if (H < 165) return 'green';
+    if (H < 255) return 'blue';
+    if (H < 300) return 'purple';
+    if (H < 330 && L < 35) return 'purple';
+    return 'pink';
+  }
+
+  // Colour popularity per material. `sessions` is a list of session documents.
+  // By default EVERY session counts: `active: false` only means the master removed the
+  // participant from the live board after a workshop, the colours are still real data.
+  // Pass { activeOnly: true } to count only sessions that were not removed.
+  // A session counts once per material, and only when it has a readable colour for that
+  // material (unreadable values are counted separately). Colours stored for other
+  // materials (older app versions) are tallied in `otherMaterials`. `ranking` is most
+  // chosen first; ties keep the order of COLOR_FAMILIES.
+  function computeColorStats(sessions, materials, opts) {
+    const activeOnly = !!(opts && opts.activeOnly);
+    const perMaterial = {};
+    for (const m of materials) perMaterial[m] = { n: 0, unreadable: 0, families: {} };
+    const otherMaterials = {};
+    let docsRead = 0, counted = 0, inactive = 0, withColors = 0;
+    for (const s of sessions) {
+      docsRead++;
+      if (!s) continue;
+      if (s.active === false) {
+        inactive++;
+        if (activeOnly) continue;
+      }
+      counted++;
+      const colors = s.colorAssociations || {};
+      for (const k of Object.keys(colors)) {
+        if (!materials.includes(k)) otherMaterials[k] = (otherMaterials[k] || 0) + 1;
+      }
+      let any = false;
+      for (const m of materials) {
+        if (!Object.prototype.hasOwnProperty.call(colors, m)) continue;
+        const fam = colorFamily(colors[m]);
+        if (!fam) { perMaterial[m].unreadable++; continue; }
+        perMaterial[m].n++;
+        perMaterial[m].families[fam] = (perMaterial[m].families[fam] || 0) + 1;
+        any = true;
+      }
+      if (any) withColors++;
+    }
+    for (const m of materials) {
+      const p = perMaterial[m];
+      p.ranking = COLOR_FAMILIES
+        .filter((f) => p.families[f])
+        .map((f) => ({ family: f, count: p.families[f], pct: (p.families[f] / p.n) * 100 }))
+        .sort((a, b) => b.count - a.count);
+    }
+    return { docsRead, counted, inactive, withColors, otherMaterials, perMaterial };
+  }
+  // ── END color_family ────────────────────────────────────────────────────────────
+
+  // ── Colour popularity (statistics over ALL sessions) ──────────────────────────
+  // ONE getDocs of the sessions collection on load and then every 5 minutes; it is
+  // cached in memory and never re-read on live updates. Sessions the live listener
+  // already knows about overlay the cache, so a participant's own choice is counted
+  // straight away without another read.
+  const STATS_REFRESH_MS = 5 * 60 * 1000;
+  const FEW_ANSWERS      = 10;
+  let _statsDocs     = null;    // Map id -> session data from the last getDocs (null until loaded)
+  let _statsCache    = null;
+  let _statsDirty    = true;
+  let _statsLoading  = false;
+  let _statsError    = null;
+  let _statsLoadedAt = null;
+
+  function getColorStats() {
+    if (!_statsDocs) return null;
+    if (_statsDirty || !_statsCache) {
+      const merged = new Map(_statsDocs);
+      for (const [id, d] of _sessions) merged.set(id, d);          // live data wins
+      _statsCache = computeColorStats([...merged.values()], COLOR_MATERIALS);
+      _statsDirty = false;
+    }
+    return _statsCache;
+  }
+
+  // How popular this participant's colour family is for this material, or null.
+  function colorPopularity(material, raw) {
+    const st = getColorStats();
+    if (!st) return null;
+    const fam = colorFamily(raw);
+    const m   = st.perMaterial[material];
+    if (!fam || !m || !m.n) return null;
+    const count = m.families[fam] || 0;
+    if (!count) return null;
+    return { family: fam, count, n: m.n, pct: (count / m.n) * 100, few: m.n < FEW_ANSWERS };
+  }
+
+  // Fills in the small percentages above colours (editor cards and Overview).
+  function applyColorPopularity(root) {
+    root.querySelectorAll('.cp-pct[data-cp-mat]').forEach(el => {
+      const mat = el.dataset.cpMat;
+      const pop = colorPopularity(mat, el.dataset.cpRaw);
+      if (!pop) {
+        el.textContent = '';
+        el.removeAttribute('title');
+        el.classList.remove('few');
+        return;
+      }
+      const pct = Math.round(pop.pct);
+      el.textContent = pct + '%';
+      el.title = `${pct}% of the ${pop.n} sessions that coloured ${mat} chose ${pop.family} (${pop.count})` +
+        (pop.few ? ' — few answers, treat with care' : '');
+      el.classList.toggle('few', pop.few);
+    });
+  }
+
+  const cap = (w) => w.charAt(0).toUpperCase() + w.slice(1);
+  const pct1 = (x) => (Math.round(x * 10) / 10) + '%';
+
+  function colorPopularityHTML() {
+    const st = getColorStats();
+    let items;
+    if (!st) {
+      items = `<div class="cp-none">${_statsError ? 'Could not load the statistics.' : 'Loading statistics…'}</div>`;
+    } else {
+      items = COLOR_MATERIALS.map(mat => {
+        const m = st.perMaterial[mat];
+        const few = m.n < FEW_ANSWERS;
+        const nHtml = `<div class="cp-n">n=${m.n}${few ? ' · <span class="cp-few">few answers</span>' : ''}</div>`;
+        if (!m.n) {
+          return `<div class="cp-item"><div class="cp-mat">${esc(mat)}</div><div class="cp-none">No colours yet</div>${nHtml}</div>`;
+        }
+        const [top, second] = m.ranking;
+        return `<div class="cp-item">
+          <div class="cp-mat">${esc(mat)}</div>
+          <div class="cp-top">
+            <span class="cp-dot" style="background:${FAMILY_COLORS[top.family]}"></span>
+            <span class="cp-fam">${esc(top.family)}</span>
+            <span class="cp-big">${Math.round(top.pct)}%</span>
+          </div>
+          <div class="cp-second">${second ? `then ${esc(second.family)} ${Math.round(second.pct)}%` : 'no second choice yet'}</div>
+          ${nHtml}
+        </div>`;
+      }).join('');
+    }
+    return `<div class="cp-card">
+      <div class="cp-title">Colour popularity</div>
+      <div class="cp-sub">Share of all sessions that chose the same colour family</div>
+      <div class="cp-items">${items}</div>
+      <details class="dc" id="data-check"${_dcOpen ? ' open' : ''}>
+        <summary>Data check</summary>
+        <div class="dc-body" id="dc-body">${_dcOpen ? dataCheckHTML(st) : ''}</div>
+      </details>
+    </div>`;
+  }
+
+  let _dcOpen = false;   // the Data check panel starts closed and stays as you left it
+
+  function dataCheckHTML(st) {
+    if (!st) {
+      return _statsError
+        ? `<div class="dc-err">The last load failed: ${esc(_statsError)}</div>`
+        : 'Loading…';
+    }
+    const loaded = _statsLoadedAt ? _statsLoadedAt.toLocaleTimeString() : '—';
+    const rows = COLOR_MATERIALS.map(mat => {
+      const m = st.perMaterial[mat];
+      const breakdown = m.ranking.length
+        ? m.ranking.map(r => `${esc(cap(r.family))} ${r.count} (${pct1(r.pct)})`).join(', ')
+        : '—';
+      return `<tr><td>${esc(mat)}</td><td>${m.n}${m.n < FEW_ANSWERS ? ' <span class="cp-few">few</span>' : ''}</td>
+        <td>${m.unreadable}</td><td>${breakdown}</td></tr>`;
+    }).join('');
+    const others = Object.entries(st.otherMaterials || {}).map(([m, c]) => `${esc(m)} ${c}`).join(', ');
+    return `<div>Sessions read from the database: <strong>${_statsDocs ? _statsDocs.size : 0}</strong> (at ${esc(loaded)}, reloaded every 5 minutes).
+      All <strong>${st.counted}</strong> are counted, including <strong>${st.inactive}</strong> that were removed from the live board (active = false): their colours are real data.
+      With at least one colour: <strong>${st.withColors}</strong>.
+      ${others ? `Colours for other materials (older app versions, not analysed): ${others}.` : ''}</div>
+      ${_statsError ? `<div class="dc-err">The last reload failed: ${esc(_statsError)} (showing the previous data)</div>` : ''}
+      <table class="dc-table"><thead><tr><th>Material</th><th>Coloured sessions</th><th>Unreadable</th><th>Families (count, share)</th></tr></thead>
+      <tbody>${rows}</tbody></table>`;
+  }
+
+  function renderColorPopularity() {
+    const el = document.getElementById('color-pop');
+    if (!el) return;
+    el.innerHTML = colorPopularityHTML();
+    const dc = el.querySelector('#data-check');
+    if (dc) {
+      dc.addEventListener('toggle', () => {
+        _dcOpen = dc.open;
+        const body = document.getElementById('dc-body');
+        if (body) body.innerHTML = _dcOpen ? dataCheckHTML(getColorStats()) : '';
+      });
+    }
+  }
+
+  // Everything that shows popularity, refreshed together.
+  function refreshColorUI() {
+    applyColorPopularity(document.getElementById('grid'));
+    renderColorPopularity();
+    _overviewHtml = '';
+    renderOverview();
+  }
+
+  async function loadColorStats() {
+    if (_statsLoading) return;
+    _statsLoading = true;
+    try {
+      const snap = await getDocs(collection(db, 'sessions'));
+      const docs = new Map();
+      snap.docs.forEach(d => docs.set(d.id, d.data()));
+      _statsDocs     = docs;
+      _statsError    = null;
+      _statsLoadedAt = new Date();
+      _statsDirty    = true;
+      console.log('[colour stats] loaded', getColorStats());
+    } catch (err) {
+      _statsError = String((err && err.message) || err);
+      console.error('[colour stats] could not load sessions:', err);
+    } finally {
+      _statsLoading = false;
+    }
+    refreshColorUI();
+  }
+
+  // ── Overview mode (read-only wall view of up to 4 participants) ───────────────
+  // Drawn from the same _sessions data the Firestore listener below keeps up to
+  // date, so it adds no reads or writes of its own. The editor cards keep
+  // updating underneath while it is shown.
+  const OVERVIEW_KEY = 'osmiMasterOverview';
+  const OVERVIEW_MAX = 4;
+  let _overviewOn   = false;
+  let _overviewHtml = '';
+
+  // Active participants in a stable order: registration time, oldest first.
+  function overviewOrder(sessions) {
+    return [...sessions.entries()]
+      .map(([id, d], i) => ({
+        id, d, i,
+        t: d.timestamp && typeof d.timestamp.seconds === 'number'
+          ? d.timestamp.seconds : Number.MAX_SAFE_INTEGER,
+      }))
+      .sort((a, b) => (a.t - b.t) || (a.i - b.i));
+  }
+
+  function overviewColumnHTML(id, d) {
+    const stage = inferStage(d);
+    const name  = d.participantName || 'Unknown';
+    const slots = orderedColorSlots(d.colorAssociations);
+    const accs  = accordViews(d.accordAnswers);
+    const { tier3, tier2, tier1 } = ratingTiers(d.materialRatings);
+    const tiers = [['★★★', tier3], ['★★', tier2], ['★', tier1]].filter(([, mats]) => mats.length);
+
+    return `
+    <article class="ov-col${d.participantFinished ? ' ov-ready' : ''}" data-id="${esc(id)}">
+      <header class="ov-head">
+        <div class="ov-name" title="${esc(name)}">${esc(name)}</div>
+        <span class="stage ov-stage ${stage.cls}">${stage.label}</span>
+        ${d.perfumeName ? `<div class="ov-perfume">"${esc(d.perfumeName)}"</div>` : ''}
+      </header>
+
+      <section class="ov-sec">
+        <div class="ov-label">Colors</div>
+        <div class="ov-colors">
+          ${slots.map(({ material, raw, hex }) => `
+          <div class="ov-color">
+            ${hex
+              ? `<div class="cp-pct ov-pct" data-cp-mat="${esc(material)}" data-cp-raw="${esc(String(raw))}"></div><div class="ov-swatch" style="background:${hex}" title="${hex}"></div>`
+              : `<div class="cp-pct ov-pct"></div><div class="ov-swatch empty" title="${raw == null ? 'not chosen yet' : esc(String(raw))}"></div>`}
+            <div class="ov-color-label${hex ? '' : ' empty'}">${esc(material)}</div>
+          </div>`).join('')}
+        </div>
+      </section>
+
+      <section class="ov-sec">
+        <div class="ov-label">Accords</div>
+        <div class="ov-accords">
+          ${accs.map((v, i) => v.answered
+            ? `<div class="ov-accord"><span class="ov-accord-n">${i + 1}</span>
+                <span class="accord-pill ov-pill ${v.ok ? 'accord-ok' : 'accord-bad'}"><span class="ac-icon">${v.ok ? '✓' : '✗'}</span>${esc(v.label)}</span></div>`
+            : `<div class="ov-accord"><span class="ov-accord-n">${i + 1}</span>
+                <span class="ov-pill ov-pill-empty">—</span></div>`).join('')}
+        </div>
+      </section>
+
+      <section class="ov-sec ov-ratings">
+        <div class="ov-label">Preferences</div>
+        <div class="ov-ratings-scroll">
+          ${tiers.length
+            ? tiers.map(([stars, mats]) => `<div class="rating-tier ov-tier">
+                <span class="r-stars">${stars}</span>
+                <span class="r-mats">${mats.map(esc).join(', ')}</span>
+              </div>`).join('')
+            : '<div class="ov-none">None rated yet</div>'}
+        </div>
+      </section>
+    </article>`;
+  }
+
+  function buildOverview(sessions) {
+    const all   = overviewOrder(sessions);
+    const shown = all.slice(0, OVERVIEW_MAX);
+    const more  = all.length > shown.length
+      ? `<div class="ov-more">Showing ${shown.length} of ${all.length} — use the normal view to see everyone</div>` : '';
+    const html  = shown.length
+      ? shown.map(({ id, d }) => overviewColumnHTML(id, d)).join('') + more
+      : '<div class="ov-empty">Waiting for participants…</div>';
+    return { html, cols: Math.max(shown.length, 1), shown: shown.length, total: all.length };
+  }
+
+  function renderOverview() {
+    if (!_overviewOn) return;
+    const el = document.getElementById('overview');
+    const { html, cols } = buildOverview(_sessions);
+    if (html === _overviewHtml) { applyColorPopularity(el); return; }   // nothing visible changed
+    // Keep each column's own scroll position across live updates.
+    const scroll = {};
+    el.querySelectorAll('.ov-col').forEach(c => {
+      scroll[c.dataset.id] = c.querySelector('.ov-ratings-scroll')?.scrollTop || 0;
+    });
+    el.style.setProperty('--ov-cols', cols);
+    el.dataset.cols = cols;
+    el.innerHTML = html;
+    _overviewHtml = html;
+    applyColorPopularity(el);
+    el.querySelectorAll('.ov-col').forEach(c => {
+      const box = c.querySelector('.ov-ratings-scroll');
+      if (box && scroll[c.dataset.id]) box.scrollTop = scroll[c.dataset.id];
+    });
+  }
+
+  const btnOverview = document.getElementById('btn-overview');
+
+  function setOverview(on, persist = true) {
+    _overviewOn = on;
+    document.body.classList.toggle('overview-on', on);
+    btnOverview.setAttribute('aria-pressed', String(on));
+    btnOverview.textContent = on ? 'Normal view' : 'Overview';
+    if (persist) {
+      try { localStorage.setItem(OVERVIEW_KEY, on ? '1' : '0'); } catch (_) { /* storage unavailable */ }
+    }
+    _overviewHtml = '';
+    renderOverview();
+  }
+
+  btnOverview.addEventListener('click', () => setOverview(!_overviewOn));
+
+  // Browser Fullscreen API. It only works from a user click, so it is never
+  // triggered automatically; F11 does the same thing from the keyboard.
+  const btnFullscreen = document.getElementById('btn-fullscreen');
+  btnFullscreen.addEventListener('click', async () => {
+    const root = document.documentElement;
+    try {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else if (root.requestFullscreen) {
+        await root.requestFullscreen();
+      } else {
+        toast('This browser has no full screen button. Press F11 instead.', 'warn');
+      }
+    } catch (err) {
+      toast('Full screen was blocked by the browser. Press F11 instead.', 'warn');
+    }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    const on = !!document.fullscreenElement;
+    document.body.classList.toggle('is-fullscreen', on);
+    btnFullscreen.textContent = on ? 'Exit full screen' : 'Full screen';
+  });
+
+  // Restore the last choice.
+  try { setOverview(localStorage.getItem(OVERVIEW_KEY) === '1', false); } catch (_) { /* default: normal view */ }
+
+  // ── Firestore real-time listener ─────────────────────────────────────────────
+  const q = query(collection(db,'sessions'), where('active','==',true));
+
+  onSnapshot(q, snap => {
+    const liveIds = new Set(snap.docs.map(d => d.id));
+
+    // Remove cards that dropped off
+    for (const id of [..._sessions.keys()]) {
+      if (!liveIds.has(id)) {
+        _sessions.delete(id);
+        _formulas.delete(id);
+        _prevSnap.delete(id);
+        document.querySelector(`.card[data-id="${id}"]`)?.remove();
+      }
+    }
+
+    snap.docs.forEach(docSnap => {
+      const id   = docSnap.id;
+      const data = docSnap.data();
+
+      // Toast on state transitions
+      const prev = _prevSnap.get(id);
+      if (prev) {
+        const nm = data.participantName || 'A participant';
+        if (data.participantFinished && !prev.participantFinished)
+          toast(`${nm} finished — ready for formula! 🎉`, 'success');
+        if (data.emailSent && !prev.emailSent)
+          toast(`Email sent to ${nm} ✉️`, 'success');
+        if (data.masterFinished && !prev.masterFinished)
+          toast(`${nm}'s formula finalized ✓`, 'success');
+      }
+      _prevSnap.set(id, {
+        participantFinished: !!data.participantFinished,
+        emailSent:          !!data.emailSent,
+        masterFinished:     !!data.masterFinished,
+      });
+
+      // Sync local formula from Firestore if we have no pending save and no local edit yet
+      if (!_saveTimers.has(id)) {
+        const remoteMF = data.masterFormula || {};
+        const localF   = _formulas.get(id);
+        if (Object.keys(remoteMF).length && (!localF || !Object.keys(localF).length)) {
+          _formulas.set(id, { ...remoteMF });
+        }
+      }
+
+      _sessions.set(id, data);
+    });
+
+    _statsDirty = true;   // live data overlays the cached statistics
+
+    // Render cards
+    const gridEl = document.getElementById('grid');
+
+    if (_sessions.size === 0) {
+      gridEl.innerHTML = '<div class="empty-state">Waiting for participants…</div>';
+      document.getElementById('count-label').textContent = '0 active';
+      renderColorPopularity();
+      renderOverview();
+      return;
+    }
+
+    // Remove stale empty state
+    const empty = gridEl.querySelector('.empty-state');
+    if (empty) empty.remove();
+
+    snap.docs.forEach(docSnap => {
+      const id      = docSnap.id;
+      const data    = docSnap.data();
+      const existing = gridEl.querySelector(`.card[data-id="${id}"]`);
+
+      if (existing) {
+        // Skip re-render if user is typing inside this card
+        if (existing.querySelector(':focus')) return;
+        // Replace card in-place
+        const tmp = document.createElement('div');
+        tmp.innerHTML = buildCardHTML(id, data);
+        const newCard = tmp.firstElementChild;
+        existing.replaceWith(newCard);
+      } else {
+        const tmp = document.createElement('div');
+        tmp.innerHTML = buildCardHTML(id, data);
+        gridEl.appendChild(tmp.firstElementChild);
+      }
+    });
+
+    document.getElementById('count-label').textContent =
+      `${_sessions.size} active`;
+    applyColorPopularity(gridEl);
+    renderColorPopularity();
+    renderOverview();
+  }, err => {
+    console.error('Firestore error:', err);
+    toast('Firestore connection error — check console', 'warn');
+  });
+
+  // Colour popularity: one read now, then every 5 minutes.
+  renderColorPopularity();
+  loadColorStats();
+  setInterval(loadColorStats, STATS_REFRESH_MS);
+
+</script>
+</body>
+</html>

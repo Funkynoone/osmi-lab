@@ -1,0 +1,24 @@
+# Dependencies and build output
+node_modules/
+build/
+.dart_tool/
+
+# Local and editor files
+.DS_Store
+.idea/
+*.iml
+*.log
+.claude/settings.local.json
+
+# Secrets: never commit these
+.env
+secrets.dart
+google-services.json
+GoogleService-Info.plist
+*.keystore
+*.jks
+key.properties
+local.properties
+
+# Private working files, never published
+_local/

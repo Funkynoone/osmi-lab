@@ -1,0 +1,8 @@
+{
+  "name": "osmi-email-queue",
+  "private": true,
+  "description": "Tests for the pure logic in EmailLogic.js (Apps Script itself needs no build)",
+  "scripts": {
+    "test": "node --test"
+  }
+}

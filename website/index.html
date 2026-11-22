@@ -1,0 +1,1468 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Osmi Lab: A Sensory Perfumery Workshop · Groningen</title>
+  <meta name="description" content="Osmi Lab is an intimate perfumery workshop in Groningen. Smell 20 raw materials, learn how accords work, and leave with a 10ml perfume you formulated yourself."/>
+  <meta name="theme-color" content="#14100c"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:title" content="Osmi Lab: A Sensory Perfumery Workshop · Groningen"/>
+  <meta property="og:description" content="Smell. Discover. Create. Leave with a perfume that is entirely yours."/>
+  <meta property="og:image" content="https://osmilab.com/photos/web/p27.jpg"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet"/>
+  <style>
+    :root {
+      --ink: #14100c;
+      --ink2: #1c1710;
+      --cream: #F5F0E8;
+      --cream2: #EDE6D8;
+      --gold: #C9963A;
+      --gold2: #E4B965;
+      --gold-dark: #8B6520;
+      --charcoal: #2C2C2C;
+      --muted: #8A7F6E;
+      --line: rgba(201,150,58,0.28);
+      --serif: 'Cormorant Garamond', serif;
+      --sans: 'Jost', sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    [hidden] { display: none !important; }
+    html { scroll-behavior: smooth; }
+    body { font-family: var(--sans); background: var(--cream); color: var(--charcoal); overflow-x: hidden; -webkit-font-smoothing: antialiased; }
+    img { display: block; max-width: 100%; }
+    a { color: inherit; }
+
+    /* ── Shared type ── */
+    .eyebrow { font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold); font-weight: 500; }
+    .title { font-family: var(--serif); font-weight: 300; font-size: clamp(2.2rem, 4.6vw, 3.8rem); line-height: 1.1; margin-top: 0.8rem; }
+    .title em { color: var(--gold); font-style: italic; }
+    .rule { width: 56px; height: 1px; background: var(--gold); margin: 1.6rem 0; }
+    .body { font-size: 1.02rem; line-height: 1.85; font-weight: 300; color: #5b5346; }
+    .body + .body { margin-top: 1.1rem; }
+    .dark { background: var(--ink); color: var(--cream); }
+    .dark .body { color: rgba(245,240,232,0.72); }
+    .section { padding: clamp(70px, 10vw, 130px) clamp(20px, 6vw, 96px); }
+    .wrap { max-width: 1180px; margin: 0 auto; }
+    .center { text-align: center; }
+    .center .rule { margin-left: auto; margin-right: auto; }
+
+    .btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 15px 30px; border-radius: 999px; font: 500 12px var(--sans);
+      letter-spacing: 0.16em; text-transform: uppercase; text-decoration: none; cursor: pointer;
+      border: 1px solid var(--gold); transition: background .25s, color .25s, transform .25s, border-color .25s;
+    }
+    .btn-gold { background: var(--gold); color: var(--ink); }
+    .btn-gold:hover { background: var(--gold2); transform: translateY(-2px); }
+    .btn-line { background: transparent; color: var(--cream); border-color: rgba(245,240,232,0.35); }
+    .btn-line:hover { border-color: var(--gold2); color: var(--gold2); transform: translateY(-2px); }
+
+    .reveal { opacity: 0; transform: translateY(28px); transition: opacity .9s ease, transform .9s ease; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* ── Nav ── */
+    nav {
+      position: fixed; inset: 0 0 auto 0; z-index: 100; display: flex; align-items: center; justify-content: space-between;
+      padding: 1.2rem clamp(20px, 4vw, 3rem); color: var(--cream);
+      transition: background .4s, backdrop-filter .4s, color .4s;
+    }
+    nav.scrolled { background: rgba(20,16,12,0.82); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+    .nav-logo { font-family: var(--serif); font-size: 24px; text-decoration: none; letter-spacing: 0.02em; }
+    .nav-logo span { color: var(--gold); }
+    .nav-links { display: flex; gap: 2.2rem; list-style: none; }
+    .nav-links a { font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; text-decoration: none; opacity: .8; transition: opacity .2s, color .2s; }
+    .nav-links a:hover { opacity: 1; color: var(--gold2); }
+    .nav-cta { padding: 10px 22px; font-size: 11px; }
+    @media (max-width: 880px) { .nav-links { display: none; } }
+
+    /* ── Hero ── */
+    .hero {
+      position: relative; min-height: 100vh; min-height: 100svh; display: flex; align-items: center;
+      background: radial-gradient(ellipse 60% 70% at 72% 45%, #3a2a17 0%, #1a130c 55%, #0d0a07 100%);
+      color: var(--cream); overflow: hidden;
+    }
+    .gl { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .hero-content { position: relative; z-index: 2; padding: 120px clamp(20px, 6vw, 96px) 150px; max-width: 700px; pointer-events: none; }
+    .hero-content a, .hero-content button { pointer-events: auto; }
+    .hero-eyebrow { margin-bottom: 1.4rem; }
+    .hero-title { font-family: var(--serif); font-weight: 300; font-size: clamp(4rem, 11vw, 8.5rem); line-height: .95; letter-spacing: -0.01em; }
+    .hero-title span { color: var(--gold); font-style: italic; }
+    .hero-greek { font-family: var(--serif); font-style: italic; font-size: 1.15rem; color: rgba(245,240,232,.55); margin: .6rem 0 1.8rem; }
+    .hero-tagline { font-size: clamp(1rem, 1.5vw, 1.2rem); line-height: 1.8; font-weight: 300; color: rgba(245,240,232,.82); max-width: 460px; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 2.4rem; }
+    .hero-facts {
+      position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; display: flex; justify-content: center; flex-wrap: wrap;
+      padding: 1.1rem 1rem; border-top: 1px solid var(--line); background: linear-gradient(0deg, rgba(13,10,7,.85), rgba(13,10,7,0));
+      font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: rgba(245,240,232,.75);
+    }
+    .hero-facts span { padding: .3rem 1.6rem; }
+    .hero-facts span + span { border-left: 1px solid var(--line); }
+    .hero-facts b { color: var(--gold2); font-weight: 500; }
+    @media (max-width: 700px) {
+      .hero { align-items: flex-start; }
+      .hero-content { padding-top: 110px; padding-bottom: 170px; }
+      .hero-facts span { padding: .3rem .9rem; font-size: 10px; }
+      .hero-facts span:nth-child(3) { display: none; }
+    }
+
+    /* Droplets that land on the screen when the bottle sprays */
+    .spray-fx { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 4; pointer-events: none; }
+
+    /* ── Video ── */
+    .video-sec { background: var(--ink2); padding: clamp(60px, 8vw, 110px) clamp(16px, 5vw, 80px); }
+    .video-frame { position: relative; max-width: 1100px; margin: 2.4rem auto 0; border-radius: 6px; overflow: hidden; border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0,0,0,.5); background: #000; }
+    .video-frame video { width: 100%; display: block; aspect-ratio: 16/9; background: #000; }
+    .sound-btn { position: absolute; right: 16px; bottom: 16px; background: rgba(20,16,12,.7); color: var(--cream); border: 1px solid rgba(245,240,232,.35); border-radius: 999px; padding: 9px 18px; font: 500 11px var(--sans); letter-spacing: .14em; text-transform: uppercase; cursor: pointer; backdrop-filter: blur(6px); }
+    .sound-btn:hover { border-color: var(--gold2); color: var(--gold2); }
+
+    /* ── Intro ── */
+    .intro { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(30px, 6vw, 90px); align-items: center; }
+    .photo-frame { position: relative; }
+    .photo-frame img { position: relative; z-index: 1; width: 100%; height: 100%; object-fit: cover; border-radius: 4px; box-shadow: 0 24px 60px rgba(40,28,10,.22); }
+    .photo-tag { position: absolute; z-index: 2; left: 0; bottom: 0; background: var(--ink); color: var(--gold2); font-size: 11px; letter-spacing: .2em; text-transform: uppercase; padding: 12px 20px; border-radius: 0 4px 0 4px; }
+    @media (max-width: 860px) { .intro { grid-template-columns: 1fr; } }
+
+    /* ── Journey (3D scroll story) ── */
+    .journey { position: relative; height: 430vh; background: var(--ink); color: var(--cream); }
+    .journey-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; background: radial-gradient(ellipse 55% 65% at 68% 52%, #2f2214 0%, #15100a 60%, #0d0a07 100%); }
+    .j-head { position: absolute; z-index: 3; top: 92px; left: clamp(24px, 6vw, 96px); pointer-events: none; }
+    .j-head .title { font-size: clamp(1.6rem, 2.6vw, 2.3rem); margin-top: .4rem; }
+    .j-cards { position: absolute; z-index: 3; left: clamp(24px, 6vw, 96px); top: 54%; transform: translateY(-46%); width: min(440px, 42vw); display: grid; }
+    .j-card { grid-area: 1/1; opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; pointer-events: none; }
+    .j-card.active { opacity: 1; transform: none; pointer-events: auto; }
+    .j-photo { width: 100%; height: auto; aspect-ratio: 16/9; object-fit: cover; border-radius: 4px; border: 1px solid var(--line); margin-bottom: 1.3rem; box-shadow: 0 18px 40px rgba(0,0,0,.45); }
+    .j-num { font-family: var(--serif); font-size: 3.4rem; line-height: 1; color: var(--gold); font-weight: 300; }
+    .j-title { font-family: var(--serif); font-size: clamp(1.8rem, 3vw, 2.5rem); font-weight: 300; margin: .3rem 0 .6rem; }
+    .j-text { font-size: .98rem; line-height: 1.8; font-weight: 300; color: rgba(245,240,232,.78); }
+    .j-steps { position: absolute; z-index: 3; left: clamp(24px, 6vw, 96px); bottom: 34px; display: flex; gap: 12px; align-items: center; font-size: 11px; letter-spacing: .2em; color: rgba(245,240,232,.4); }
+    .j-steps i { display: block; width: 46px; height: 2px; background: rgba(245,240,232,.18); position: relative; overflow: hidden; }
+    .j-steps i::after { content: ''; position: absolute; inset: 0; background: var(--gold); transform: scaleX(var(--f, 0)); transform-origin: left; }
+    .j-hint { position: absolute; z-index: 3; right: clamp(24px, 6vw, 96px); bottom: 34px; font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: rgba(245,240,232,.5); transition: opacity .4s; }
+    @media (max-width: 860px) {
+      .j-head { top: 78px; }
+      .j-cards { top: auto; bottom: 74px; transform: none; width: auto; right: 24px; }
+      .j-photo { display: none; }
+      .j-card { background: linear-gradient(0deg, rgba(13,10,7,.88) 55%, rgba(13,10,7,0)); padding: 40px 0 0; }
+      .j-num { font-size: 2.4rem; }
+      .j-hint { display: none; }
+    }
+    /* No WebGL: simple stacked layout with the photos */
+    .no-gl .journey { height: auto; }
+    .no-gl .journey-sticky { position: static; height: auto; padding: 100px 24px 60px; }
+    .no-gl .j-head, .no-gl .j-cards, .no-gl .j-steps, .no-gl .j-hint { position: static; transform: none; width: auto; margin-bottom: 2rem; }
+    .no-gl .j-cards { display: block; }
+    .no-gl .j-card { opacity: 1; transform: none; margin-bottom: 3rem; padding: 0; background: none; }
+    .no-gl .j-photo { display: block; }
+    .no-gl .j-steps, .no-gl .j-hint { display: none; }
+
+    /* ── Gallery marquee ── */
+    .gallery { color: var(--cream); background: var(--ink2); padding: clamp(60px, 8vw, 100px) 0; overflow: hidden; }
+    .gallery .center { padding: 0 20px; margin-bottom: 2.6rem; }
+    .marquee { overflow: hidden; -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent); }
+    .marquee + .marquee { margin-top: 14px; }
+    .track { display: flex; gap: 14px; width: max-content; animation: slide 90s linear infinite; }
+    .marquee.rev .track { animation-direction: reverse; animation-duration: 110s; }
+    .marquee:hover .track { animation-play-state: paused; }
+    @keyframes slide { to { transform: translateX(-50%); } }
+    .shot { border: 0; padding: 0; background: none; cursor: zoom-in; flex: none; border-radius: 4px; overflow: hidden; }
+    .shot img { height: clamp(190px, 26vw, 330px); width: auto; transition: transform .6s ease, filter .6s; filter: saturate(.92); }
+    .shot:hover img { transform: scale(1.05); filter: saturate(1.1); }
+    @media (prefers-reduced-motion: reduce) { .track { animation: none; } .marquee { overflow-x: auto; } }
+    .lightbox { position: fixed; inset: 0; z-index: 300; background: rgba(8,6,4,.94); display: flex; align-items: center; justify-content: center; padding: 24px; }
+    .lightbox img { max-width: 100%; max-height: 90vh; border-radius: 4px; }
+    .lb-btn { position: absolute; background: none; border: 1px solid rgba(245,240,232,.3); color: var(--cream); width: 46px; height: 46px; border-radius: 50%; font-size: 22px; cursor: pointer; }
+    .lb-btn:hover { border-color: var(--gold2); color: var(--gold2); }
+    .lb-close { top: 20px; right: 20px; } .lb-prev { left: 20px; } .lb-next { right: 20px; }
+
+    /* ── App showcase ── */
+    .app { background: var(--cream2); text-align: center; }
+    .app .body { max-width: 640px; margin: 0 auto; }
+    .app .rule { margin-left: auto; margin-right: auto; }
+    .tablet-wrap { position: relative; max-width: 900px; margin: 3rem auto 0; }
+    .tablet { background: #1a1612; border-radius: 26px; padding: 20px 20px 24px; box-shadow: 0 40px 90px rgba(40,28,10,.35), inset 0 0 0 2px #3a322a; }
+    .tablet-screen { position: relative; aspect-ratio: 16/10; border-radius: 8px; overflow: hidden; background: #000; }
+    .app-slide { position: absolute; inset: 0; opacity: 0; transition: opacity .8s ease; }
+    .app-slide.active { opacity: 1; }
+    .app-slide img { width: 100%; height: 100%; object-fit: cover; }
+    .app-caption { margin-top: 1.4rem; height: 1.6rem; position: relative; }
+    .app-caption span { position: absolute; inset: 0; font-family: var(--serif); font-size: 1.35rem; font-style: italic; color: var(--gold-dark); opacity: 0; transition: opacity .5s; }
+    .app-caption span.active { opacity: 1; }
+    .dots { display: flex; justify-content: center; gap: 8px; margin-top: 1rem; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; border: 0; background: rgba(139,101,32,.3); cursor: pointer; padding: 0; transition: background .3s, transform .3s; }
+    .dot.active { background: var(--gold); transform: scale(1.4); }
+    @media (max-width: 700px) { .tablet { padding: 10px 10px 14px; border-radius: 16px; } }
+
+    /* ── Details ── */
+    .details { display: grid; grid-template-columns: 1.1fr 1fr; gap: clamp(30px, 6vw, 80px); align-items: center; }
+    .cards { display: grid; gap: 14px; margin-top: 2rem; }
+    .card { display: flex; gap: 18px; align-items: flex-start; padding: 18px 20px; background: #fff; border: 1px solid rgba(201,150,58,.18); border-radius: 6px; }
+    .card-ico { flex: none; width: 36px; height: 36px; border-radius: 50%; background: rgba(201,150,58,.12); display: grid; place-items: center; }
+    .card-ico svg { width: 16px; height: 16px; }
+    .card-label { font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--gold-dark); }
+    .card-value { font-family: var(--serif); font-size: 1.45rem; line-height: 1.2; margin: 2px 0; }
+    .card-note { font-size: .88rem; color: var(--muted); font-weight: 300; line-height: 1.6; }
+    @media (max-width: 860px) { .details { grid-template-columns: 1fr; } .details .photo-frame { order: -1; } }
+
+    /* ── Takeaway ── */
+    .take { position: relative; text-align: center; overflow: hidden; }
+    .take-bg { position: absolute; inset: 0; background: url('photos/web/p15.jpg') center/cover; opacity: .22; filter: saturate(.8); }
+    .take::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(20,16,12,.35), rgba(20,16,12,.92) 75%); }
+    .take .wrap { position: relative; z-index: 2; max-width: 720px; }
+    .take .body { max-width: 560px; margin: 0 auto; }
+    .price { margin-top: 2.6rem; display: inline-block; padding: 1.6rem 3rem; border: 1px solid var(--line); border-radius: 4px; background: rgba(20,16,12,.55); backdrop-filter: blur(6px); }
+    .price-label { font-size: 10px; letter-spacing: .26em; text-transform: uppercase; color: var(--gold); }
+    .price-amount { font-family: var(--serif); font-size: 4.6rem; line-height: 1; font-weight: 300; margin: .4rem 0; }
+    .price-amount span { font-size: 2rem; vertical-align: super; color: var(--gold2); margin-right: 4px; }
+    .price-note { font-size: .85rem; color: rgba(245,240,232,.6); }
+
+    /* ── About ── */
+    .about { display: grid; grid-template-columns: 0.8fr 1.2fr; gap: clamp(30px, 6vw, 90px); align-items: center; }
+    .about-quote { font-family: var(--serif); font-style: italic; font-weight: 300; font-size: clamp(1.5rem, 2.6vw, 2.1rem); line-height: 1.45; margin-top: 1rem; }
+    .about-quote em { color: var(--gold-dark); }
+    .insta { display: inline-flex; align-items: center; gap: 8px; margin-top: 1.6rem; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(--gold-dark); text-decoration: none; border-bottom: 1px solid var(--gold); padding-bottom: 2px; }
+    @media (max-width: 860px) { .about { grid-template-columns: 1fr; } }
+
+    /* ── Join ── */
+    .join { background: radial-gradient(ellipse at 50% 0%, #2b2013, var(--ink) 65%); text-align: center; }
+    .join .body { max-width: 560px; margin: 0 auto; }
+    .platforms { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; margin: 3rem auto 0; max-width: 900px; }
+    .plat { display: flex; flex-direction: column; align-items: center; gap: 10px; padding: 2rem 1.4rem; text-decoration: none; border: 1px solid var(--line); border-radius: 8px; background: rgba(245,240,232,.04); transition: transform .3s, border-color .3s, background .3s; }
+    .plat:hover { transform: translateY(-6px); border-color: var(--gold2); background: rgba(201,150,58,.09); }
+    .plat-name { font-family: var(--serif); font-size: 2rem; font-weight: 400; }
+    .plat-note { font-size: .86rem; color: rgba(245,240,232,.6); font-weight: 300; }
+    .plat-go { margin-top: .6rem; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold2); }
+    .or { margin: 2.6rem 0 1.2rem; font-size: 11px; letter-spacing: .3em; text-transform: uppercase; color: rgba(245,240,232,.45); }
+    .mail { font-family: var(--serif); font-size: 1.5rem; color: var(--gold2); text-decoration: none; display: block; margin-top: 1.4rem; }
+    .mail:hover { text-decoration: underline; }
+
+    /* ── Footer ── */
+    footer { background: #0d0a07; color: rgba(245,240,232,.6); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem; padding: 2rem clamp(20px, 6vw, 96px); font-size: 12px; letter-spacing: .08em; }
+    .footer-logo { font-family: var(--serif); font-size: 20px; color: var(--cream); }
+    .footer-logo span { color: var(--gold); }
+    footer ul { display: flex; gap: 1.6rem; list-style: none; }
+    footer a { text-decoration: none; text-transform: uppercase; letter-spacing: .14em; }
+    footer a:hover { color: var(--gold2); }
+  </style>
+</head>
+<body>
+
+  <!-- NAV -->
+  <nav id="nav">
+    <a href="#" class="nav-logo"><span>Osmi</span> Lab</a>
+    <ul class="nav-links">
+      <li><a href="#experience">Experience</a></li>
+      <li><a href="#journey">The Journey</a></li>
+      <li><a href="#app">The App</a></li>
+      <li><a href="#details">Details</a></li>
+      <li><a href="#about">About</a></li>
+    </ul>
+    <a href="#join" class="btn btn-gold nav-cta">Join us</a>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero" id="hero">
+    <canvas class="gl" id="hero-canvas" aria-hidden="true"></canvas>
+    <div class="hero-content">
+      <p class="eyebrow hero-eyebrow">Groningen · Intimate Perfumery Workshop</p>
+      <h1 class="hero-title"><span>Osmi</span> Lab</h1>
+      <p class="hero-greek">from the Greek οσμή, meaning scent</p>
+      <p class="hero-tagline">
+        A three-hour sensory journey into the art of fragrance.
+        Smell. Discover. Create. Leave with a perfume that is entirely yours.
+      </p>
+      <div class="hero-actions">
+        <a href="#join" class="btn btn-gold">Where to join</a>
+        <a href="#video" class="btn btn-line" id="watch-btn" hidden>▶ Watch the experience</a>
+        <a href="#journey" class="btn btn-line" id="journey-btn">See how it works</a>
+      </div>
+    </div>
+    <canvas class="spray-fx" id="spray-fx" aria-hidden="true"></canvas>
+    <div class="hero-facts">
+      <span><b>3</b> hours</span>
+      <span>Max <b>4</b> guests</span>
+      <span>Groningen</span>
+      <span><b>€75</b> per person</span>
+    </div>
+  </section>
+
+  <!-- VIDEO (appears once video/osmi-experience.mp4 exists) -->
+  <section class="video-sec dark" id="video" hidden>
+    <div class="center">
+      <p class="eyebrow">The Experience</p>
+      <h2 class="title">Three hours, <em>in a minute</em></h2>
+      <div class="rule"></div>
+    </div>
+    <div class="video-frame">
+      <video id="exp-video" muted loop playsinline preload="metadata" poster="video/poster.jpg"></video>
+      <button class="sound-btn" id="sound-btn" type="button">Sound on</button>
+    </div>
+  </section>
+
+  <!-- INTRO -->
+  <section class="section" id="experience">
+    <div class="wrap intro">
+      <div class="photo-frame reveal">
+        <img src="photos/web/p27.jpg" width="1500" height="844" alt="Two guests laughing together over the tasting wheel of raw materials"/>
+        <div class="photo-tag">Max 4 guests</div>
+      </div>
+      <div class="reveal">
+        <p class="eyebrow">What is Osmi Lab</p>
+        <h2 class="title">Where scent becomes <em>personal</em></h2>
+        <div class="rule"></div>
+        <p class="body">
+          Osmi Lab is an intimate perfumery workshop held at home in Groningen.
+          In small groups of up to four, you explore the building blocks of fragrance:
+          smelling raw materials, identifying accords, and understanding what draws you
+          instinctively toward certain scents.
+        </p>
+        <p class="body">
+          By the end of the session you will have created and named your own 10ml perfume.
+          Not from a template. Not a pre-made blend. A formula built around what you love.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- JOURNEY: scroll-driven 3D story -->
+  <section class="journey" id="journey">
+    <div class="journey-sticky">
+      <canvas class="gl" id="journey-canvas" aria-hidden="true"></canvas>
+      <div class="j-head">
+        <p class="eyebrow">The Journey</p>
+        <h2 class="title">Three stages. <em>One perfume.</em></h2>
+      </div>
+      <div class="j-cards">
+        <article class="j-card active">
+          <img class="j-photo" src="photos/web/p26.jpg" width="1500" height="844" loading="lazy" alt="Two guests smelling a scent strip together during the first part of the workshop"/>
+          <div class="j-num">01</div>
+          <h3 class="j-title">The World of Scent</h3>
+          <p class="j-text">A short illustrated lesson on the history of perfumery and the main fragrance families, told through visuals and stories from fine fragrance. The foundation before the nose takes over.</p>
+        </article>
+        <article class="j-card">
+          <img class="j-photo" src="photos/web/p18.jpg" width="1500" height="1129" loading="lazy" alt="The tasting wheel of 20 raw materials seen from above, with guests and tablets"/>
+          <div class="j-num">02</div>
+          <h3 class="j-title">Sensory Exploration</h3>
+          <p class="j-text">Smell and categorise 20 raw fragrance materials. Match scents to colours. Identify mystery accords. Every guest has a dedicated tablet running an app built for Osmi Lab, so the whole experience is digital, interactive and immersive.</p>
+        </article>
+        <article class="j-card">
+          <img class="j-photo" src="photos/web/p17.jpg" width="1500" height="1129" loading="lazy" alt="Guests weighing out their personal formulas on precision scales"/>
+          <div class="j-num">03</div>
+          <h3 class="j-title">Your Perfume</h3>
+          <p class="j-text">A personal formula built around a chosen base and everything your nose discovered along the way. A 10ml bottle of something original leaves with you at the end of the session.</p>
+        </article>
+      </div>
+      <div class="j-steps" id="j-steps"><span>01</span><i></i><span>02</span><i></i><span>03</span></div>
+      <div class="j-hint" id="j-hint">Keep scrolling</div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="gallery">
+    <div class="center">
+      <p class="eyebrow">In the room</p>
+      <h2 class="title">Moments from <em>the table</em></h2>
+      <div class="rule"></div>
+    </div>
+    <div class="marquee"><div class="track">
+      <button class="shot" type="button" aria-label="Open photo"><img src="photos/web/p01.jpg" width="1500" height="1129" loading="lazy" alt="Guests at an Osmi Lab perfumery workshop"/></button>
+      <button class="shot" type="button" aria-label="Open photo"><img src="photos/web/p23.jpg" width="844" height="1500" loading="lazy" alt="Guests at an Osmi Lab perfumery workshop"/></button>
+      <button class="shot" type="button" aria-label="Open photo"><img src="photos/web/p13.jpg" width="1500" height="1129" loading="lazy" alt="Guests at an Osmi Lab perfumery workshop"/></button>
+      <button class="shot" type="button" aria-label="Open photo"><img src="photos/web/p26.jpg" width="1500" height="844" loading="lazy" alt="Guests at an Osmi Lab perfumery workshop"/></button>
+      <button class="shot" type="button" aria-label="Open photo"><img src="photos/web/p16.jpg" width="1500" height="1129" loading="lazy" alt="Guests at an Osmi Lab perfumery workshop"/></button>
+      <button class="shot" type="button" aria-label="Open photo"><img src="photos/web/p24.jpg" width="1129" height="1500" loading="lazy" alt="Guests at an Osmi Lab perfumery workshop"/></button>
+      <button class="shot" type="button" aria-label="Open photo"><img src="photos/web/p18.jpg" width="1500" height="1129" loading="lazy" alt="Guests at an Osmi Lab perfumery workshop"/></button>
+      <button class="shot" type="button" aria-label="Open photo"><img src="photos/web/p21.jpg" width="1129" height="1500" loading="lazy" alt="Guests at an Osmi Lab perfumery workshop"/></button>
+    </div></div>
+    <div class="marquee rev"><div class="track">
+      <button class="shot" type="button" aria-label="Open photo"><img src="photos/web/p27.jpg" width="1500" height="844" loading="lazy" alt="Guests at an Osmi Lab perfumery workshop"/></button>
+      <button class="shot" type="button" aria-label="Open photo"><img src="photos/web/p12.jpg" width="1500" height="1129" loading="lazy" alt="Guests at an Osmi Lab perfumery workshop"/></button>
+      <button class="shot" type="button" aria-label="Open photo"><img src="photos/web/p20.jpg" width="1500" height="1129" loading="lazy" alt="Guests at an Osmi Lab perfumery workshop"/></button>
+      <button class="shot" type="button" aria-label="Open photo"><img src="photos/web/p25.jpg" width="1129" height="1500" loading="lazy" alt="Guests at an Osmi Lab perfumery workshop"/></button>
+      <button class="shot" type="button" aria-label="Open photo"><img src="photos/web/p17.jpg" width="1500" height="1129" loading="lazy" alt="Guests at an Osmi Lab perfumery workshop"/></button>
+      <button class="shot" type="button" aria-label="Open photo"><img src="photos/web/p15.jpg" width="1500" height="1129" loading="lazy" alt="Guests at an Osmi Lab perfumery workshop"/></button>
+      <button class="shot" type="button" aria-label="Open photo"><img src="photos/web/p19.jpg" width="1500" height="1129" loading="lazy" alt="Guests at an Osmi Lab perfumery workshop"/></button>
+      <button class="shot" type="button" aria-label="Open photo"><img src="photos/web/p22.jpg" width="1500" height="1129" loading="lazy" alt="Guests at an Osmi Lab perfumery workshop"/></button>
+    </div></div>
+  </section>
+
+  <!-- APP -->
+  <section class="section app" id="app">
+    <div class="wrap">
+      <p class="eyebrow">The Digital Experience</p>
+      <h2 class="title">A custom app built <em>for every guest</em></h2>
+      <div class="rule"></div>
+      <p class="body">
+        Each participant has a dedicated tablet running an app designed exclusively for Osmi Lab.
+        It guides you through every stage, records your choices, and delivers your personal formula at the end.
+      </p>
+      <div class="tablet-wrap">
+        <div class="tablet">
+          <div class="tablet-screen">
+            <div class="app-slide active"><img src="screenshots/1.jpg" width="2560" height="1600" alt="Welcome screen"/></div>
+            <div class="app-slide"><img src="screenshots/2.jpg" width="2560" height="1600" loading="lazy" alt="Fragrance materials"/></div>
+            <div class="app-slide"><img src="screenshots/3.jpg" width="2560" height="1600" loading="lazy" alt="Colour associations"/></div>
+            <div class="app-slide"><img src="screenshots/4.jpg" width="2560" height="1600" loading="lazy" alt="Accord identification"/></div>
+            <div class="app-slide"><img src="screenshots/5.jpg" width="2560" height="1600" loading="lazy" alt="Formula builder"/></div>
+            <div class="app-slide"><img src="screenshots/6.jpg" width="2560" height="1600" loading="lazy" alt="Your formula"/></div>
+            <div class="app-slide"><img src="screenshots/7.jpg" width="2560" height="1600" loading="lazy" alt="Formula summary"/></div>
+          </div>
+        </div>
+        <div class="app-caption">
+          <span class="active">Welcome &amp; Registration</span>
+          <span>Exploring Fragrance Materials</span>
+          <span>Colour Associations</span>
+          <span>Accord Identification</span>
+          <span>Building Your Formula</span>
+          <span>Your Personal Formula</span>
+          <span>Formula Summary</span>
+        </div>
+        <div class="dots" id="app-dots"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- DETAILS -->
+  <section class="section" id="details">
+    <div class="wrap details">
+      <div class="reveal">
+        <p class="eyebrow">Practical Details</p>
+        <h2 class="title">Everything you <em>need to know</em></h2>
+        <div class="rule"></div>
+        <div class="cards">
+          <div class="card">
+            <div class="card-ico"><svg viewBox="0 0 14 14" fill="none" stroke="#C9963A" stroke-width="1.2"><circle cx="7" cy="7" r="6"/><path d="M7 4v3l2 2"/></svg></div>
+            <div><div class="card-label">Duration</div><div class="card-value">3 hours</div><div class="card-note">From first smell to final formula. No rushing.</div></div>
+          </div>
+          <div class="card">
+            <div class="card-ico"><svg viewBox="0 0 14 14" fill="none" stroke="#C9963A" stroke-width="1.2"><path d="M7 1L8.5 5h4L9.5 8l1.5 4L7 10l-4 2 1.5-4L1.5 5h4z"/></svg></div>
+            <div><div class="card-label">Group size</div><div class="card-value">Maximum 4 guests</div><div class="card-note">Intimate by design. Every participant gets personal attention.</div></div>
+          </div>
+          <div class="card">
+            <div class="card-ico"><svg viewBox="0 0 14 14" fill="none" stroke="#C9963A" stroke-width="1.2"><path d="M7 1C4.8 1 3 2.8 3 5c0 3 4 8 4 8s4-5 4-8c0-2.2-1.8-4-4-4z"/><circle cx="7" cy="5" r="1.5"/></svg></div>
+            <div><div class="card-label">Location</div><div class="card-value">Groningen, Netherlands</div><div class="card-note">Held at home. The exact address comes with your confirmation.</div></div>
+          </div>
+          <div class="card">
+            <div class="card-ico"><svg viewBox="0 0 14 14" fill="none" stroke="#C9963A" stroke-width="1.2"><rect x="1" y="3" width="12" height="10" rx="1"/><path d="M4 1v4M10 1v4M1 7h12"/></svg></div>
+            <div><div class="card-label">Availability</div><div class="card-value">Fri · Sat · Sun</div><div class="card-note">Sessions run from 12:00 to 15:00. See open dates on the platforms below.</div></div>
+          </div>
+          <div class="card">
+            <div class="card-ico"><svg viewBox="0 0 14 14" fill="none" stroke="#C9963A" stroke-width="1.2"><path d="M7 1a3 3 0 0 1 3 3c0 2-3 5-3 5S4 6 4 4a3 3 0 0 1 3-3z"/><circle cx="7" cy="4" r="1"/><path d="M2 13c0-2 2-3 5-3s5 1 5 3"/></svg></div>
+            <div><div class="card-label">Language</div><div class="card-value">English</div><div class="card-note">Sessions are conducted in English.</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="photo-frame reveal">
+        <img src="photos/web/p20.jpg" width="1500" height="1129" loading="lazy" alt="Amber bottles of raw materials on the tasting wheel, with a tablet beside them"/>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAKEAWAY -->
+  <section class="section dark take">
+    <div class="take-bg"></div>
+    <div class="wrap reveal">
+      <p class="eyebrow">What You Take Home</p>
+      <h2 class="title">A scent that has never <em>existed before</em></h2>
+      <div class="rule" style="margin-left:auto;margin-right:auto"></div>
+      <p class="body">
+        At the end of the workshop you receive a 10ml bottle of your own creation, formulated during
+        the session, labelled with the name you chose, and accompanied by a full breakdown of every
+        ingredient and its percentage. Your formula. Your story.
+      </p>
+      <div class="price">
+        <span class="price-label">Per person</span>
+        <div class="price-amount"><span>€</span>75</div>
+        <span class="price-note">Includes all materials · 10ml perfume · Formula card</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="section" id="about">
+    <div class="wrap about">
+      <div class="photo-frame reveal">
+        <img src="photos/web/p21.jpg" width="1129" height="1500" loading="lazy" alt="Two guests proudly holding the perfume vials they just made"/>
+      </div>
+      <div class="reveal">
+        <p class="eyebrow">About Osmi Lab</p>
+        <div class="about-quote">
+          "Scent is the most direct path to memory, emotion, and instinct.
+          I want people to <em>trust their nose</em> and leave with something that proves they can."
+        </div>
+        <div class="rule"></div>
+        <p class="body">
+          Osmi Lab was born from a fascination with how fragrance works, not just chemically, but
+          emotionally. Each workshop is a small, unhurried gathering where curiosity is the only
+          requirement. No perfumery background needed. Just an open nose and a willingness to be surprised.
+        </p>
+        <p class="body">
+          Based in Groningen, Netherlands. Workshops every Friday, Saturday and Sunday.
+          Follow the journey on Instagram.
+        </p>
+        <a class="insta" href="https://instagram.com/osmi.lab" target="_blank" rel="noopener">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
+          @osmi.lab
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- JOIN -->
+  <section class="section dark join" id="join">
+    <div class="wrap">
+      <p class="eyebrow reveal">Join a workshop</p>
+      <h2 class="title reveal">Find your <em>date</em></h2>
+      <div class="rule reveal" style="margin-left:auto;margin-right:auto"></div>
+      <p class="body reveal">
+        Sessions run Friday to Sunday, 12:00 to 15:00, for a maximum of four guests.
+        Pick your date on the platform you like best, or write to us directly.
+      </p>
+      <div class="platforms reveal" id="platforms">
+        <a class="plat" data-key="viator" target="_blank" rel="noopener" hidden>
+          <span class="plat-name">Viator</span><span class="plat-note">See dates and reviews</span><span class="plat-go">Open Viator →</span>
+        </a>
+        <a class="plat" data-key="getyourguide" target="_blank" rel="noopener" hidden>
+          <span class="plat-name">GetYourGuide</span><span class="plat-note">See dates and reviews</span><span class="plat-go">Open GetYourGuide →</span>
+        </a>
+        <a class="plat" data-key="airbnb" target="_blank" rel="noopener" hidden>
+          <span class="plat-name">Airbnb</span><span class="plat-note">Airbnb Experiences</span><span class="plat-go">Open Airbnb →</span>
+        </a>
+      </div>
+      <p class="or reveal" id="or-line">or</p>
+      <a class="btn btn-gold reveal" id="mail-btn" href="mailto:osmilabworkshop@gmail.com?subject=Osmi%20Lab%20workshop">Send us an email</a>
+      <a class="mail reveal" href="mailto:osmilabworkshop@gmail.com">osmilabworkshop@gmail.com</a>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-logo"><span>Osmi</span> Lab</div>
+    <ul>
+      <li><a href="https://instagram.com/osmi.lab" target="_blank" rel="noopener">Instagram</a></li>
+      <li><a href="mailto:osmilabworkshop@gmail.com">Email</a></li>
+      <li><a href="#join">Join</a></li>
+    </ul>
+    <p>© 2026 Osmi Lab · Groningen, Netherlands</p>
+  </footer>
+
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="lb-btn lb-close" id="lb-close" aria-label="Close">×</button>
+    <button class="lb-btn lb-prev" id="lb-prev" aria-label="Previous photo">‹</button>
+    <img id="lb-img" alt=""/>
+    <button class="lb-btn lb-next" id="lb-next" aria-label="Next photo">›</button>
+  </div>
+
+  <script>
+    // ═══ Booking links: paste each platform's page address between the quotes.
+    // A platform with an empty address is simply not shown.
+    const LINKS = {
+      viator: 'https://www.viator.com/tours/Groningen/Perfumery-Crash-Course-A-Beginners-Perfume-Exploration-Workshop/d26476-5572121P2',
+      getyourguide: 'https://www.getyourguide.com/en-gb/groningen-netherlands-l32387/groningen-perfumery-workshop-with-take-home-fragrance-t1431983/',
+      airbnb: 'https://www.airbnb.com/experiences/6219357'
+    };
+    // ═══ Video: put the file at video/osmi-experience.mp4. The section shows up by itself.
+    const VIDEO_URL = 'video/osmi-experience.mp4';
+  </script>
+
+  <script>
+    // ── Small page behaviours ────────────────────────────────────────────────
+    (function () {
+      const nav = document.getElementById('nav');
+      const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 60);
+      window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+      const io = new IntersectionObserver((es) => es.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('visible'); io.unobserve(e.target); }
+      }), { threshold: 0.12 });
+      document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+      // Platform links
+      let shown = 0;
+      document.querySelectorAll('#platforms .plat').forEach((a) => {
+        const url = (LINKS[a.dataset.key] || '').trim();
+        if (url) { a.href = url; a.hidden = false; shown++; }
+      });
+      if (!shown) {
+        document.getElementById('platforms').hidden = true;
+        document.getElementById('or-line').hidden = true;
+      }
+
+      // Video (only if the file is there)
+      const vSec = document.getElementById('video');
+      const vid = document.getElementById('exp-video');
+      fetch(VIDEO_URL, { method: 'HEAD' }).then((r) => {
+        const type = r.headers.get('content-type') || '';
+        if (!r.ok || type.indexOf('text/html') === 0) return;
+        vid.src = VIDEO_URL;
+        vSec.hidden = false;
+        document.getElementById('watch-btn').hidden = false;
+        document.getElementById('journey-btn').hidden = true;
+        new IntersectionObserver((es) => es.forEach((e) => {
+          if (e.isIntersecting) vid.play().catch(() => {}); else vid.pause();
+        }), { threshold: 0.35 }).observe(vid);
+      }).catch(() => {});
+      const soundBtn = document.getElementById('sound-btn');
+      soundBtn.addEventListener('click', () => {
+        vid.muted = !vid.muted;
+        soundBtn.textContent = vid.muted ? 'Sound on' : 'Sound off';
+        if (!vid.muted) vid.play().catch(() => {});
+      });
+
+      // App screenshots carousel
+      const slides = document.querySelectorAll('.app-slide');
+      const caps = document.querySelectorAll('.app-caption span');
+      const dotsEl = document.getElementById('app-dots');
+      let cur = 0, timer;
+      slides.forEach((_, i) => {
+        const d = document.createElement('button');
+        d.className = 'dot' + (i === 0 ? ' active' : '');
+        d.setAttribute('aria-label', 'Screen ' + (i + 1));
+        d.addEventListener('click', () => go(i));
+        dotsEl.appendChild(d);
+      });
+      function go(n) {
+        slides[cur].classList.remove('active'); caps[cur].classList.remove('active'); dotsEl.children[cur].classList.remove('active');
+        cur = (n + slides.length) % slides.length;
+        slides[cur].classList.add('active'); caps[cur].classList.add('active'); dotsEl.children[cur].classList.add('active');
+        clearInterval(timer); timer = setInterval(() => go(cur + 1), 4200);
+      }
+      timer = setInterval(() => go(cur + 1), 4200);
+
+      // Gallery: loop the strips, open photos in a lightbox
+      document.querySelectorAll('.track').forEach((t) => {
+        [...t.children].forEach((c) => { const k = c.cloneNode(true); k.setAttribute('aria-hidden', 'true'); k.tabIndex = -1; t.appendChild(k); });
+      });
+      const srcs = [...new Set([...document.querySelectorAll('.shot img')].map((i) => i.getAttribute('src')))];
+      const lb = document.getElementById('lightbox'), lbImg = document.getElementById('lb-img');
+      let li = 0;
+      function show(i) { li = (i + srcs.length) % srcs.length; lbImg.src = srcs[li]; lb.hidden = false; }
+      document.querySelectorAll('.shot').forEach((b) => b.addEventListener('click', () => show(srcs.indexOf(b.querySelector('img').getAttribute('src')))));
+      document.getElementById('lb-close').onclick = () => { lb.hidden = true; };
+      document.getElementById('lb-prev').onclick = () => show(li - 1);
+      document.getElementById('lb-next').onclick = () => show(li + 1);
+      lb.addEventListener('click', (e) => { if (e.target === lb) lb.hidden = true; });
+      document.addEventListener('keydown', (e) => {
+        if (lb.hidden) return;
+        if (e.key === 'Escape') lb.hidden = true;
+        if (e.key === 'ArrowLeft') show(li - 1);
+        if (e.key === 'ArrowRight') show(li + 1);
+      });
+    })();
+  </script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    // ── 3D: hero bottle with spray, and the scroll-driven journey ─────────────
+    (function () {
+      const root = document.documentElement;
+      if (!window.THREE) { root.classList.add('no-gl'); return; }
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+      const smooth = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+      const lerp = (a, b, t) => a + (b - a) * t;
+
+      function makeRenderer(canvas) {
+        const r = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+        r.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+        r.outputEncoding = THREE.sRGBEncoding;
+        r.toneMapping = THREE.ACESFilmicToneMapping;
+        r.toneMappingExposure = 0.95;
+        r.setClearColor(0x000000, 0);
+        return r;
+      }
+
+      // A small studio made of bright panels, used for reflections on the glass
+      function makeEnv(r) {
+        const s = new THREE.Scene();
+        s.add(new THREE.Mesh(new THREE.BoxGeometry(40, 40, 40), new THREE.MeshBasicMaterial({ color: 0x2a1c0e, side: THREE.BackSide })));
+        const panel = (w, h, pos, col, k) => {
+          const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ color: new THREE.Color(col).multiplyScalar(k), side: THREE.DoubleSide }));
+          m.position.set(pos[0], pos[1], pos[2]); m.lookAt(0, 0, 0); s.add(m);
+        };
+        panel(2.6, 16, [-11, 4, 8], 0xffe6bb, 9);
+        panel(1.6, 16, [-6, 4, 12], 0xffffff, 7);
+        panel(2.2, 16, [12, 3, 3], 0xfff2dc, 8);
+        panel(1.4, 16, [8, 3, -9], 0xffd9a0, 6);
+        panel(18, 3, [0, 14, 2], 0xfff0d8, 5);
+        panel(7, 4, [0, -3, 13], 0xc9963a, 2);
+        const pm = new THREE.PMREMGenerator(r);
+        const tex = pm.fromScene(s, 0.03).texture;
+        pm.dispose();
+        return tex;
+      }
+
+      const lathe = (pts, seg) => new THREE.LatheGeometry(pts.map((p) => new THREE.Vector2(p[0], p[1])), seg || 48);
+
+      function makeSprite() {
+        const c = document.createElement('canvas'); c.width = c.height = 64;
+        const x = c.getContext('2d'), g = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+        g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.4, 'rgba(255,255,255,0.35)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+        x.fillStyle = g; x.fillRect(0, 0, 64, 64);
+        return new THREE.CanvasTexture(c);
+      }
+
+      // Additive light that adds colour but leaves the canvas transparency alone
+      // (plain additive blending darkened the page behind the bottle with black halos)
+      const ADD_BLEND = { blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor };
+
+      // Particle cloud (spray and floating scent)
+      function Mist(scene, n, size, color, sprite) {
+        this.n = n; this.next = 0; this.k = 0.5;
+        this.pos = new Float32Array(n * 3); this.col = new Float32Array(n * 3); this.vel = new Float32Array(n * 3);
+        this.life = new Float32Array(n); this.ttl = new Float32Array(n).fill(1);
+        const g = new THREE.BufferGeometry();
+        g.setAttribute('position', new THREE.BufferAttribute(this.pos, 3));
+        g.setAttribute('color', new THREE.BufferAttribute(this.col, 3));
+        this.color = new THREE.Color(color);
+        this.points = new THREE.Points(g, new THREE.PointsMaterial({ size, map: sprite, vertexColors: true, transparent: true, ...ADD_BLEND, depthWrite: false, sizeAttenuation: true }));
+        this.points.frustumCulled = false; scene.add(this.points);
+      }
+      Mist.prototype.emit = function (o, d, count, spread, speed, ttl) {
+        for (let k = 0; k < count; k++) {
+          const i = this.next; this.next = (this.next + 1) % this.n;
+          const dx = d.x + (Math.random() - 0.5) * spread, dy = d.y + (Math.random() - 0.5) * spread, dz = d.z + (Math.random() - 0.5) * spread;
+          const l = Math.hypot(dx, dy, dz) || 1, sp = speed * (0.55 + Math.random() * 0.9);
+          this.vel[i * 3] = dx / l * sp; this.vel[i * 3 + 1] = dy / l * sp; this.vel[i * 3 + 2] = dz / l * sp;
+          this.pos[i * 3] = o.x; this.pos[i * 3 + 1] = o.y; this.pos[i * 3 + 2] = o.z;
+          this.life[i] = 1; this.ttl[i] = ttl * (0.7 + Math.random() * 0.6);
+        }
+      };
+      Mist.prototype.update = function (dt, drag, rise) {
+        const k = Math.pow(drag, dt);
+        for (let i = 0; i < this.n; i++) {
+          if (this.life[i] <= 0) { this.col[i * 3] = this.col[i * 3 + 1] = this.col[i * 3 + 2] = 0; continue; }
+          this.life[i] -= dt / this.ttl[i];
+          this.vel[i * 3] *= k; this.vel[i * 3 + 1] = this.vel[i * 3 + 1] * k + rise * dt; this.vel[i * 3 + 2] *= k;
+          this.pos[i * 3] += this.vel[i * 3] * dt; this.pos[i * 3 + 1] += this.vel[i * 3 + 1] * dt; this.pos[i * 3 + 2] += this.vel[i * 3 + 2] * dt;
+          const f = Math.pow(Math.max(this.life[i], 0), 1.4) * this.k;
+          this.col[i * 3] = this.color.r * f; this.col[i * 3 + 1] = this.color.g * f; this.col[i * 3 + 2] = this.color.b * f;
+        }
+        this.points.geometry.attributes.position.needsUpdate = true;
+        this.points.geometry.attributes.color.needsUpdate = true;
+      };
+
+      // ── Realistic bottles ─────────────────────────────────────────────────────
+      function roundedRect(w, d, r) {
+        const s = new THREE.Shape(), x = -w / 2, y = -d / 2;
+        s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
+        s.lineTo(x + w, y + d - r); s.quadraticCurveTo(x + w, y + d, x + w - r, y + d);
+        s.lineTo(x + r, y + d); s.quadraticCurveTo(x, y + d, x, y + d - r);
+        s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
+        return s;
+      }
+      // A rounded rectangular block standing on y = 0
+      function prism(w, d, r, h, b) {
+        const g = new THREE.ExtrudeGeometry(roundedRect(w - 2 * b, d - 2 * b, Math.max(r - b, 0.02)), { depth: h - 2 * b, bevelEnabled: b > 0, bevelThickness: b, bevelSize: b, bevelSegments: 5, curveSegments: 12 });
+        g.rotateX(-Math.PI / 2); g.translate(0, b, 0);
+        return g;
+      }
+      // Clear glass seen as bright edges (fresnel) ...
+      function fresnelMat(strength) {
+        return new THREE.ShaderMaterial({
+          transparent: true, depthWrite: false, side: THREE.DoubleSide,
+          uniforms: { uK: { value: strength } },
+          vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position,1.0); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+          fragmentShader: 'uniform float uK; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.6); vec3 c = vec3(1.0,0.93,0.8) * (f * 1.6 * uK + 0.02); gl_FragColor = vec4(c, clamp(f * 0.9 * uK + 0.05, 0.0, 1.0)); }'
+        });
+      }
+      // Real glass: thick edges read as dark lines (light is trapped inside)
+      function glassEdgeMat(k) {
+        return new THREE.ShaderMaterial({
+          transparent: true, depthWrite: false, side: THREE.DoubleSide,
+          uniforms: { uK: { value: k } },
+          vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position,1.0); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
+          fragmentShader: 'uniform float uK; varying vec3 vN; varying vec3 vV; void main(){ float d = abs(dot(normalize(vN), normalize(vV))); float f = pow(1.0 - d, 2.0); gl_FragColor = vec4(vec3(0.015,0.03,0.022), clamp(f * 0.85 * uK + 0.03, 0.0, 0.95)); }'
+        });
+      }
+      // Fine vertical ribs, like a machined ferrule
+      function knurled(rTop, rBot, h, ribs, amp) {
+        const g = new THREE.CylinderGeometry(rTop, rBot, h, ribs * 4, 1, false), pa = g.attributes.position;
+        for (let i = 0; i < pa.count; i++) {
+          const x = pa.getX(i), z = pa.getZ(i), r = Math.hypot(x, z);
+          if (r < 0.01) continue;
+          const k = 1 + amp * Math.sin(Math.atan2(z, x) * ribs);
+          pa.setX(i, x * k); pa.setZ(i, z * k);
+        }
+        g.computeVertexNormals();
+        return g;
+      }
+      // ... plus the studio lights mirrored on the surface (added on top)
+      function mirrorMat(env, k, rough) {
+        return new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: rough === undefined ? 0.05 : rough, envMap: env, envMapIntensity: k, ...ADD_BLEND, transparent: true, depthWrite: false });
+      }
+      // Golden smoke (domain-warped noise). Used for the hero background and
+      // also seen *through* the liquid in the bottle, so the light behaves.
+      const SMOKE_GLSL = [
+        'float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
+        'float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);',
+        '  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x), f.y); }',
+        'float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++) { v += a * noise(p); p = p * 2.03 + vec2(1.7, 9.2); a *= 0.5; } return v; }',
+        'vec3 inkCol(vec2 uv, float asp, float uT, vec2 uMouse, vec2 uBurstPos, float uBurst){',
+        '  vec2 p = (uv - 0.5) * vec2(asp, 1.0) * 1.7;',
+        '  float t = uT * 0.04;',
+        '  vec2 m = (uMouse - 0.5) * vec2(asp, 1.0) * 1.7;',
+        '  p += (p - m) * exp(-dot(p - m, p - m) * 1.2) * 0.18;',
+        '  p.y -= t * 1.6;',
+        '  vec2 q = vec2(fbm(p + vec2(0.0, t)), fbm(p + vec2(5.2, 1.3) - t));',
+        '  vec2 r = vec2(fbm(p + 3.2 * q + vec2(1.7, 9.2) + t * 1.4), fbm(p + 3.2 * q + vec2(8.3, 2.8) - t * 1.1));',
+        '  float f = fbm(p + 3.4 * r);',
+        '  vec2 bp = (uBurstPos - 0.5) * vec2(asp, 1.0) * 1.7;',
+        '  float plume = exp(-length((p + vec2(0.0, t * 1.6)) - bp) * 1.3) * exp(-uBurst * 0.55);',
+        '  float ink = f * f * 2.1 + 0.35 * length(q) + plume * 0.55;',
+        '  vec3 deep = vec3(0.045, 0.032, 0.02), amber = vec3(0.62, 0.40, 0.12), gold = vec3(0.86, 0.62, 0.24), pale = vec3(0.98, 0.9, 0.7);',
+        '  vec3 col = mix(deep, amber, smoothstep(0.3, 0.9, ink));',
+        '  col = mix(col, gold, smoothstep(0.85, 1.3, ink) * 0.7);',
+        '  col = mix(col, pale, smoothstep(1.3, 1.9, ink) * 0.5);',
+        '  return col;',
+        '}'
+      ].join('\n');
+
+      function liquidMat(deep, edge) {
+        return new THREE.ShaderMaterial({
+          uniforms: { uDeep: { value: new THREE.Color(deep) }, uEdge: { value: new THREE.Color(edge) }, uUse: { value: 0 }, uT: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) } },
+          vertexShader: 'varying vec3 vN; varying vec3 vV; varying float vY; void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position,1.0); vV = normalize(-mv.xyz); vY = position.y; gl_Position = projectionMatrix * mv; }',
+          fragmentShader: [
+            'uniform vec3 uDeep; uniform vec3 uEdge; uniform float uUse; uniform float uT; uniform vec2 uRes; varying vec3 vN; varying vec3 vV; varying float vY;',
+            SMOKE_GLSL,
+            'void main(){',
+          '  vec3 n = normalize(vN); float nv = abs(dot(n, normalize(vV))); float rim = pow(1.0 - nv, 1.3);',
+          '  vec3 c;',
+          '  if (uUse > 0.5) {',
+          '    vec2 uv = gl_FragCoord.xy / uRes; float asp = uRes.x / uRes.y;',
+          '    vec2 off = n.xy * 0.045 - (uv - vec2(0.62, 0.5)) * 0.05;',
+          '    vec3 bg;',
+          '    if (uUse > 1.5) { vec2 w = uv + off; float glow = clamp(1.15 - length((w - vec2(0.64, 0.58)) * vec2(1.0, 1.35)) * 1.5, 0.0, 1.0); bg = mix(vec3(0.16, 0.11, 0.05), vec3(1.0, 0.78, 0.44), glow) * (0.8 + 0.4 * fbm(w * 3.0 + vec2(0.0, uT * 0.03))); }',
+          '    else { bg = inkCol(uv + off, asp, uT, vec2(0.5), vec2(0.5), 99.0);',
+          '    vec2 u2 = uv + off; bg = mix(vec3(0.045, 0.032, 0.02), bg, 0.18 + 0.82 * smoothstep(0.05, 0.8, u2.x)); bg *= 1.0 - 0.55 * length(u2 - vec2(0.62, 0.5)); }',
+          '    vec3 absorb = vec3(0.45, 1.0, 2.3);',
+          '    vec3 trans = exp(-absorb * (1.1 + 1.6 * rim));',
+          '    c = bg * trans * 1.7 + uDeep * 0.45 * (0.55 + 0.45 * clamp(vY / 1.8, 0.0, 1.0));',
+          '  } else {',
+          '    c = mix(uEdge * 0.85, uDeep, clamp(rim * 1.1, 0.0, 1.0)); c *= 0.7 + 0.3 * clamp(vY / 1.8, 0.0, 1.0);',
+          '  }',
+          '  c = mix(c, uEdge * 1.1, smoothstep(0.8, 0.97, n.y) * 0.55);',
+          '  float spec = pow(max(dot(n, normalize(vec3(-0.45, 0.55, 0.7))), 0.0), 40.0);',
+          '  c += vec3(1.0, 0.88, 0.65) * spec * 0.22;',
+          '  gl_FragColor = vec4(c, 1.0);',
+          '}'
+        ].join('\n') });
+      }
+      function shadowTex() {
+        const c = document.createElement('canvas'); c.width = c.height = 128;
+        const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 8, 64, 64, 64);
+        g.addColorStop(0, 'rgba(0,0,0,0.75)'); g.addColorStop(0.55, 'rgba(0,0,0,0.28)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+        x.fillStyle = g; x.fillRect(0, 0, 128, 128);
+        return new THREE.CanvasTexture(c);
+      }
+      const SHADOW_TEX = shadowTex();
+      function contactShadow(r) {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(r * 2, r * 2), new THREE.MeshBasicMaterial({ map: SHADOW_TEX, transparent: true, depthWrite: false }));
+        m.rotation.x = -Math.PI / 2; m.position.y = 0.004; m.renderOrder = 0;
+        return m;
+      }
+      // Paper label for the front of the flask: "osmi"
+      function labelTexture() {
+        const c = document.createElement('canvas'); c.width = 512; c.height = 300;
+        const tex = new THREE.CanvasTexture(c); tex.anisotropy = 4;
+        function draw() {
+          const x = c.getContext('2d');
+          x.fillStyle = '#efe6d3'; x.fillRect(0, 0, 512, 300);
+          x.fillStyle = 'rgba(0,0,0,0.04)'; for (let i = 0; i < 900; i++) x.fillRect(Math.random() * 512, Math.random() * 300, 1.5, 1.5);
+          x.strokeStyle = '#b98a35'; x.lineWidth = 2; x.strokeRect(14, 14, 484, 272);
+          x.fillStyle = '#26201a'; x.textAlign = 'center'; x.textBaseline = 'middle';
+          x.font = 'italic 300 150px "Cormorant Garamond", Georgia, serif'; x.fillText('osmi', 256, 125);
+          x.font = '500 22px "Jost", Arial, sans-serif'; x.fillStyle = '#8b6520';
+          if ('letterSpacing' in x) x.letterSpacing = '6px';
+          x.fillText('EAU DE PARFUM', 256, 218); x.fillText('10 ML', 256, 252);
+          tex.needsUpdate = true;
+        }
+        draw();
+        if (document.fonts && document.fonts.load) document.fonts.load('italic 300 150px "Cormorant Garamond"').then(draw).catch(() => {});
+        return tex;
+      }
+      const LABEL_TEX = labelTexture();
+
+      // Dark walnut for the tasting wheel
+      function woodTexture() {
+        const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+        const x = c.getContext('2d'); x.fillStyle = '#4a2c16'; x.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 260; i++) {
+          const y = Math.random() * 512, a = 0.05 + Math.random() * 0.12;
+          x.strokeStyle = Math.random() < 0.5 ? 'rgba(20,10,4,' + a + ')' : 'rgba(150,95,50,' + a + ')';
+          x.lineWidth = 0.6 + Math.random() * 2.2; x.beginPath(); x.moveTo(0, y);
+          x.bezierCurveTo(170, y + (Math.random() - 0.5) * 14, 340, y + (Math.random() - 0.5) * 14, 512, y + (Math.random() - 0.5) * 8); x.stroke();
+        }
+        const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t;
+      }
+
+      // The spray bottle: thick-based rectangular flacon, silver collar, black pump
+      function makeFlask(env, withShadow) {
+        const group = new THREE.Group();
+        const W = 1.9, D = 1.25, H = 2.3, WALL = 0.1, BASE = 0.34;
+        const outerGeo = prism(W, D, 0.28, H, 0.07);
+        const glass = new THREE.Mesh(outerGeo, glassEdgeMat(1)); glass.renderOrder = 4;
+        const mirror = new THREE.Mesh(outerGeo, mirrorMat(env, 0.035, 0.16)); mirror.renderOrder = 5;
+        // inner wall of the cavity: a second, fainter surface gives the glass its thickness
+        const cavity = new THREE.Mesh(prism(W - 2 * WALL + 0.02, D - 2 * WALL + 0.02, 0.2, H - BASE - 0.02, 0.0), glassEdgeMat(0.7)); cavity.position.y = BASE - 0.02; cavity.renderOrder = 4;
+        const liqH = H - BASE - 0.12;
+        const liquid = new THREE.Mesh(prism(W - 2 * WALL, D - 2 * WALL, 0.2, liqH, 0.0), liquidMat(0x7a3d05, 0xf0b44a));
+        liquid.position.y = BASE; liquid.renderOrder = 1;
+        // thick glass base catches light
+        const base = new THREE.Mesh(prism(W - 0.04, D - 0.04, 0.26, BASE + 0.03, 0.0), glassEdgeMat(1.3)); base.renderOrder = 3;
+        // crisp bright edges, the catch-light along every glass edge
+        const edges = new THREE.LineSegments(new THREE.EdgesGeometry(outerGeo, 38), new THREE.LineBasicMaterial({ color: 0xfff1da, transparent: true, opacity: 0.5, ...ADD_BLEND, depthWrite: false })); edges.renderOrder = 6;
+        // glass neck
+        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.4, 0.26, 40), glassEdgeMat(1)); neck.position.y = H + 0.08; neck.renderOrder = 4;
+        // dip tube
+        const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, H - 0.2, 12), new THREE.MeshBasicMaterial({ color: 0xffe9c2, transparent: true, opacity: 0.4, ...ADD_BLEND, depthWrite: false }));
+        tube.position.set(0.18, (H - 0.2) / 2 + 0.12, -0.05); tube.renderOrder = 3;
+        // label on the front face
+        const label = new THREE.Mesh(new THREE.PlaneGeometry(1.22, 0.72), new THREE.MeshStandardMaterial({ map: LABEL_TEX, roughness: 0.55, metalness: 0, envMap: env, envMapIntensity: 0.25, transparent: true }));
+        label.position.set(0, 1.3, D / 2 + 0.012); label.renderOrder = 6;
+        // sprayer: slim smooth aluminium collar and a compact gold actuator
+        const cap = new THREE.Group();
+        const silver = new THREE.MeshStandardMaterial({ color: 0xcfcac0, metalness: 1, roughness: 0.38, envMap: env, envMapIntensity: 1.0 });
+        const goldM = new THREE.MeshStandardMaterial({ color: 0xbf9444, metalness: 1, roughness: 0.34, envMap: env, envMapIntensity: 1.0 });
+        const dark = new THREE.MeshStandardMaterial({ color: 0x0b0907, metalness: 0.3, roughness: 0.55, envMap: env, envMapIntensity: 0.3 });
+        const ferrule = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.33, 0.2, 64), silver); ferrule.position.y = H + 0.23;
+        const lip = new THREE.Mesh(new THREE.CylinderGeometry(0.345, 0.345, 0.025, 64), silver); lip.position.y = H + 0.135;
+        const act = new THREE.Mesh(prism(0.5, 0.4, 0.09, 0.4, 0.03), goldM); act.position.y = H + 0.33;
+        const actTop = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.01, 0.22), dark); actTop.position.set(0, H + 0.73, 0);
+        const nzRing = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.011, 10, 28), silver); nzRing.position.set(0, H + 0.56, 0.205);
+        const nzHole = new THREE.Mesh(new THREE.CircleGeometry(0.034, 24), dark); nzHole.position.set(0, H + 0.56, 0.203);
+        cap.add(ferrule, lip, act, actTop, nzRing, nzHole);
+        const nozzle = new THREE.Object3D(); nozzle.position.set(0, H + 0.56, 0.27); cap.add(nozzle);
+        group.add(liquid, base, tube, cavity, glass, mirror, edges, neck, label, cap);
+        if (withShadow) { const sh = contactShadow(2.2); group.add(sh); }
+        return {
+          group, cap, liquid, nozzle,
+          setLevel(t) { liquid.scale.y = Math.max(0.001, t); liquid.visible = t > 0.002; },
+          // 0 = a faint ghost of the bottle, 1 = finished glass
+          setBuild(b) {
+            const k = clamp(b, 0, 1);
+            glass.material.uniforms.uK.value = k; cavity.material.uniforms.uK.value = 0.7 * k; neck.material.uniforms.uK.value = k; base.material.uniforms.uK.value = 1.3 * k;
+            mirror.material.opacity = k; edges.material.opacity = 0.5 * k;
+            label.material.opacity = smooth((k - 0.4) / 0.6); label.visible = label.material.opacity > 0.01;
+          },
+          setTint(t) { liquid.material.uniforms.uDeep.value.setHex(0xa8742a).lerp(new THREE.Color(0x6e3604), t); liquid.material.uniforms.uEdge.value.setHex(0xe9cc8a).lerp(new THREE.Color(0xf0b44a), t); },
+          sprayOrigin(v) { return nozzle.getWorldPosition(v); },
+          sprayDir(v) { return v.set(0, 0.16, 1).applyQuaternion(group.getWorldQuaternion(new THREE.Quaternion())); }
+        };
+      }
+
+      // An amber 50ml bottle with a white ribbed cap and a red rubber teat,
+      // like the ones on the tasting wheel (modelled on the workshop photos)
+      const KIT = [['Bergamot EO', 10], ['Ambroxan', 10], ['Methyl Anthranilate', 10], ['Gamma Octalactone', 10], ['Green Mandarin', 10], ['Heliotropex', 10], ['Ethyl Maltol', 10], ['Veramoss', 10], ['Safraleine', 1], ['Phenyl Ethyl Alcohol', 10], ['Cedramber', 10], ['Iso E Super', 10], ['Habanolide', 10], ['Bacdanol', 10], ['Coumarin', 10], ['Vanillin', 10], ['Castoreum', 1], ['Cassis Base 435B', 1], ['Cedarwood Texas EO', 10], ['Patchouli EO', 10]];
+      function handLabel(name, pct) {
+        const c = document.createElement('canvas'); c.width = 256; c.height = 200;
+        const t = new THREE.CanvasTexture(c); t.anisotropy = 4;
+        function draw() {
+          const x = c.getContext('2d');
+          x.fillStyle = '#f6f2e8'; x.fillRect(0, 0, 256, 200);
+          x.fillStyle = 'rgba(0,0,0,0.035)'; for (let i = 0; i < 300; i++) x.fillRect(Math.random() * 256, Math.random() * 200, 1.2, 1.2);
+          x.fillStyle = '#26356a'; x.textAlign = 'center'; x.textBaseline = 'middle';
+          const words = name.split(' '), lines = [];
+          let cur = '';
+          words.forEach((w) => { if ((cur + ' ' + w).trim().length > 11) { lines.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); });
+          lines.push(cur); lines.push(pct + '%');
+          const fs = lines.length > 3 ? 34 : 40;
+          x.font = 'italic 400 ' + fs + 'px "Segoe Script","Bradley Hand","Comic Sans MS","Cormorant Garamond",cursive';
+          lines.forEach((l, i) => x.fillText(l, 128 + (i % 2 ? 4 : -4), 100 + (i - (lines.length - 1) / 2) * (fs + 8)));
+          t.needsUpdate = true;
+        }
+        draw();
+        return t;
+      }
+      function capTexture() {
+        const c = document.createElement('canvas'); c.width = 512; c.height = 64;
+        const x = c.getContext('2d'); x.fillStyle = '#f1efe9'; x.fillRect(0, 0, 512, 64);
+        for (let i = 0; i < 48; i++) { x.fillStyle = 'rgba(70,60,50,0.22)'; x.fillRect(i * (512 / 48), 0, 3, 64); x.fillStyle = 'rgba(255,255,255,0.6)'; x.fillRect(i * (512 / 48) + 3, 0, 2, 64); }
+        const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t;
+      }
+      function makeDropperParts(env) {
+        const capM = new THREE.MeshStandardMaterial({ map: capTexture(), roughness: 0.62, metalness: 0, envMap: env, envMapIntensity: 0.18 });
+        const red = new THREE.MeshPhysicalMaterial({ color: 0xa8120d, roughness: 0.66, clearcoat: 0, envMap: env, envMapIntensity: 0.12 });
+        // Boston-round bottle: straight sides, rounded shoulder, short neck
+        const bodyGeo = lathe([[0.001, 0], [0.42, 0], [0.5, 0.07], [0.5, 1.02], [0.47, 1.16], [0.38, 1.27], [0.27, 1.33], [0.25, 1.42]], 44);
+        // the perfume oil inside, with air above it
+        const liqGeo = lathe([[0.001, 0.1], [0.37, 0.1], [0.45, 0.17], [0.45, 0.8], [0.001, 0.8]], 40);
+        const capGeo = lathe([[0.001, 0], [0.33, 0], [0.34, 0.03], [0.34, 0.4], [0.32, 0.44], [0.001, 0.44]], 48);
+        const teatGeo = lathe([[0.001, 0], [0.2, 0], [0.2, 0.05], [0.15, 0.12], [0.15, 0.6], [0.14, 0.7], [0.1, 0.78], [0.001, 0.82]], 32);
+        const labelGeo = new THREE.CylinderGeometry(0.508, 0.508, 0.62, 32, 1, true, -1.2, 2.4);
+        const shadow = contactShadow(0.9);
+        const liqM = liquidMat(0x7a3d05, 0xf0b44a);            // shared, lit from behind
+        const tintM = new THREE.MeshBasicMaterial({ color: 0x6a3208, transparent: true, opacity: 0.34, depthWrite: false });   // the amber of the glass itself
+        const edgeM = glassEdgeMat(1.0), sheenM = mirrorMat(env, 0.03, 0.4);
+        let n = 0;
+        const make = function (hue, facing, noShadow) {
+          const kit = KIT[n++ % KIT.length];
+          const g = new THREE.Group(), inner = new THREE.Group(); inner.rotation.y = facing || 0;
+          const liq = new THREE.Mesh(liqGeo, liqM); liq.renderOrder = 1;
+          const tint = new THREE.Mesh(bodyGeo, tintM); tint.renderOrder = 3;
+          const glass = new THREE.Mesh(bodyGeo, edgeM); glass.renderOrder = 4;
+          const sheen = new THREE.Mesh(bodyGeo, sheenM); sheen.renderOrder = 5;
+          const label = new THREE.Mesh(labelGeo, new THREE.MeshStandardMaterial({ map: handLabel(kit[0], kit[1]), roughness: 0.7, envMap: env, envMapIntensity: 0.15, side: THREE.DoubleSide })); label.position.y = 0.5; label.renderOrder = 6;
+          const cap = new THREE.Mesh(capGeo, capM); cap.position.y = 1.36;
+          const teat = new THREE.Mesh(teatGeo, red); teat.position.y = 1.76;
+          inner.add(liq, tint, glass, sheen, label, cap, teat); g.add(inner);
+          g.userData.teat = teat;
+          if (!noShadow) g.add(shadow.clone());
+          return g;
+        };
+        make.liq = liqM;
+        return make;
+      }
+
+      function setup(canvas, section, mobile) {
+        const renderer = makeRenderer(canvas);
+        const env = makeEnv(renderer);
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 100);
+        scene.add(new THREE.HemisphereLight(0xffe9c7, 0x1a120a, 0.3));
+        const key = new THREE.DirectionalLight(0xffe2b8, 1.0); key.position.set(4, 7, 5); scene.add(key);
+        const rim = new THREE.DirectionalLight(0xffc870, 2.4); rim.position.set(-5, 4, -4); scene.add(rim);
+        const view = { w: 1, h: 1, wide: true };
+        function resize() {
+          const w = canvas.clientWidth, h = canvas.clientHeight;
+          if (!w || !h) return;
+          renderer.setSize(w, h, false);
+          camera.aspect = w / h; view.w = w; view.h = h; view.wide = w / h > 1.15;
+          if (view.wide) camera.setViewOffset(w, h, -w * 0.2 * clamp((w / h - 1.15) / 0.6, 0.15, 1), 0, w, h);
+          else camera.setViewOffset(w, h, 0, h * mobile.y, w, h);
+          camera.zoom = view.wide ? 1 : mobile.zoom;
+          camera.updateProjectionMatrix();
+        }
+        new ResizeObserver(resize).observe(canvas); resize();
+        return { renderer, env, scene, camera, view, section, visible: section === document.getElementById('hero') };
+      }
+
+      let sprite, heroS, jS;
+      try {
+        heroS = setup(document.getElementById('hero-canvas'), document.getElementById('hero'), { y: -0.36, zoom: 0.5 });
+        jS = setup(document.getElementById('journey-canvas'), document.getElementById('journey'), { y: 0.1, zoom: 0.55 });
+      } catch (err) { root.classList.add('no-gl'); return; }
+      heroS.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); // the smoke is shader-heavy
+      sprite = makeSprite();
+      const vA = new THREE.Vector3(), vB = new THREE.Vector3();
+
+      // Water drops on the screen, on ONE plane (the glass), following how real drops behave:
+      //  - a fine mist lands: a lot of tiny drops, fewer small ones, a handful of big ones
+      //  - a drop stays pinned (the glass grips it) until its weight beats that grip
+      //    (a critical size); just before it lets go it bulges downward
+      //  - then it runs as a teardrop (round belly, pointed tail), faster the bigger it is,
+      //    in stick-slip bursts, leaving a wet track and shedding tiny beads from its tail
+      //  - drops that touch merge (volume is conserved); a merged drop may now be big
+      //    enough to run, and a runner grows as it swallows what it meets
+      //  - tiny drops evaporate first
+      function makeSprayFx(cv, gl) {
+        const ctx = cv.getContext('2d'); let W = 0, H = 0, dpr = 1, K = 1; const drops = [], haze = [], MAXD = 280;
+        const sm = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+        function size() {
+          const w = cv.clientWidth, h = cv.clientHeight; dpr = Math.min(window.devicePixelRatio || 1, 2);
+          if (w !== W || h !== H) { W = w; H = h; cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); }
+          K = Math.max(0.6, Math.min(1.6, H / 720));        // drop sizes scale with the screen
+        }
+        const gauss = () => Math.sqrt(-2 * Math.log(Math.random() + 1e-6)) * Math.cos(6.283 * Math.random());
+        function make(x, y, r, delay) {
+          return { x, y, r, amp: 0.045 + Math.random() * 0.05, ph: Math.random() * 6.283, ph2: Math.random() * 6.283, sq: 1.03 + Math.min(0.08, r * 0.008) / K,
+            t: -delay, born: 0, f: 0.9 + Math.random() * 1.6,
+            rc: 5.2 * K * (0.85 + Math.random() * 0.4),   // critical size: how big it can get before gravity wins
+            pre: 0, sliding: false, v: 0, st: 0.05, y0: y, lastSat: y, dead: false };
+        }
+        // R = radius of the spray patch on screen, delay = time the mist takes to arrive
+        function hit(cx, cy, R, delay) {
+          size();
+          haze.push({ x: cx, y: cy, r: R * 1.2, t: -delay });
+          if (reduce) return;
+          const sig = R * 0.75;
+          // size classes of a fine mist (px at 720p): many tiny, fewer small, few medium, a handful large
+          [[65, 0.5, 1.3], [42, 1.3, 3], [22, 3, 5.5], [9, 5.5, 8.5], [2, 8.5, 12]].forEach((g) => {
+            for (let i = 0; i < g[0]; i++) {
+              if (drops.length >= MAXD) return;
+              const rr = (g[1] + Math.random() * (g[2] - g[1])) * K, px = cx + gauss() * sig, py = cy + gauss() * sig;
+              // a drop that lands on top of another one joins it (water cannot overlap)
+              let into = null;
+              for (let j = 0; j < drops.length; j++) { const o = drops[j], dx = o.x - px, dy = o.y - py, lm = o.r + rr; if (!o.dead && dx * dx + dy * dy < lm * lm) { into = o; break; } }
+              if (into) into.r = Math.cbrt(into.r * into.r * into.r + rr * rr * rr);
+              else drops.push(make(px, py, rr, delay * (0.85 + Math.random() * 0.3) + Math.random() * 0.25));
+            }
+          });
+        }
+        // outline: nearly round when pinned, teardrop (tail on top) when it runs
+        function blob(x, y, r, ry, d, st) {
+          ctx.beginPath();
+          const n = r < 2 ? 16 : 28;
+          for (let i = 0; i <= n; i++) {
+            const a = (i / n) * 6.283, sa = Math.sin(a), ca = Math.cos(a);
+            const k = 1 + d.amp * Math.sin(3 * a + d.ph) + d.amp * 0.7 * Math.sin(5 * a + d.ph2) + d.amp * 0.45 * Math.sin(2 * a + d.ph2 * 1.7);
+            const up = Math.max(0, -sa), dn = Math.max(0, sa);
+            const px = x + ca * r * k * (1 + 0.1 * st * dn) * (1 - 0.46 * st * Math.pow(up, 1.4));
+            const py = y + sa * ry * k * (sa < 0 ? 1 + 0.95 * st : 1 - 0.03 * st);
+            if (i) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+          }
+          ctx.closePath();
+        }
+        function track(d) {
+          if (d.y - d.y0 < 2) return;
+          const g = ctx.createLinearGradient(0, d.y0, 0, d.y);
+          g.addColorStop(0, 'rgba(255,255,255,0)'); g.addColorStop(1, 'rgba(255,255,255,0.1)');
+          ctx.strokeStyle = g; ctx.lineWidth = Math.max(1, d.r * 0.4); ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(d.x, d.y0); ctx.lineTo(d.x + Math.sin(d.y * 0.04 + d.ph) * 0.6, d.y); ctx.stroke();
+        }
+        function lens(d, alpha, grow, sc) {
+          const r = d.r * grow, ry = r * d.sq, x = d.x, y = d.y, st = d.st;
+          if (r < 0.45) return;
+          ctx.globalAlpha = alpha;
+          // everything sits on the same sheet of glass, so the contact shadow, the dark rim and the
+          // catch-light have the same size for every drop (only the drop itself changes size)
+          ctx.save(); blob(x, y, r, ry, d, st); ctx.clip();
+          const k = 2.6, sw = 2 * r * k, sh = 2 * ry * k;
+          ctx.save(); ctx.translate(x, y); ctx.rotate(Math.PI);
+          try { ctx.drawImage(gl, (x - sw / 2) * sc, (y - sh / 2) * sc, sw * sc, sh * sc, -r, -ry, 2 * r, 2 * ry); } catch (err) { /* canvas not ready */ }
+          ctx.restore();
+          const rim = Math.min(r * 0.5, 2.8 * K);
+          let g = ctx.createRadialGradient(x, y, 0, x, y, r * 1.06);
+          g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(Math.max(0.05, 1 - rim / (r * 1.06)), 'rgba(0,0,0,0.04)'); g.addColorStop(1, 'rgba(0,0,0,0.5)');
+          ctx.fillStyle = g; ctx.fillRect(x - r * 1.3, y - ry * 2.2, r * 2.6, ry * 3.4);
+          const cw = Math.min(ry * 0.5, 3.2 * K);
+          g = ctx.createLinearGradient(0, y + ry - cw, 0, y + ry);
+          g.addColorStop(0, 'rgba(255,236,200,0)'); g.addColorStop(1, 'rgba(255,236,200,0.28)');
+          ctx.fillStyle = g; ctx.fillRect(x - r * 1.3, y + ry - cw, r * 2.6, cw + 1);
+          ctx.restore();
+          const hx = Math.min(r * 0.24, 2.1 * K);
+          ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.beginPath(); ctx.ellipse(x - r * 0.36, y - ry * 0.38, hx, hx * 0.55, -0.6, 0, 6.283); ctx.fill();
+          ctx.strokeStyle = 'rgba(0,0,0,0.38)'; ctx.lineWidth = 0.8 * K; blob(x, y, r, ry, d, st); ctx.stroke();
+        }
+        function step(dt) {
+          for (let i = 0; i < drops.length; i++) {
+            const d = drops[i]; d.t += dt;
+            if (d.t < 0 || d.dead) continue;
+            d.born += dt;
+            // pinned until it outgrows the glass's grip; it bulges for a moment, then lets go
+            if (!d.sliding) {
+              if (d.r >= d.rc) {
+                d.pre += dt; d.st = 0.05 + 0.5 * sm(d.pre / 0.9);
+                if (d.pre > 0.9) { d.sliding = true; d.v = 2 * K; d.y0 = d.y; d.lastSat = d.y; }
+              } else { d.pre = 0; d.st += (0.05 - d.st) * Math.min(1, dt * 3); }
+            } else {
+              // bigger drops run faster: speed grows with how far the weight exceeds the grip, in stick-slip bursts
+              const ex = Math.max(0.04, Math.pow(d.r / d.rc, 3) - 0.55);
+              const vt = 34 * K * Math.min(ex, 3.5) * (0.35 + 0.65 * Math.max(0, Math.sin(d.t * d.f + d.ph)));
+              d.v += (vt - d.v) * (1 - Math.exp(-3 * dt));
+              d.y += d.v * dt;
+              d.st = Math.min(1, Math.max(0.25, 0.25 + d.v / (50 * K)));
+              // the tail sheds tiny beads onto the wet track (volume is taken from the drop)
+              if (d.y - d.lastSat > d.r * 11 && drops.length < MAXD) {
+                const rb = d.r * (0.08 + Math.random() * 0.06), v3 = d.r * d.r * d.r - rb * rb * rb;
+                if (v3 > 0) { d.r = Math.cbrt(v3); const b = make(d.x + (Math.random() - 0.5) * d.r * 0.5, d.y - d.r * 1.7, rb, 0); b.born = 0.1; drops.push(b); }
+                d.lastSat = d.y;
+              }
+              if (d.r < d.rc * 0.72) { d.sliding = false; d.pre = 0; d.v = 0; }   // too light now: the glass holds it again
+              if (d.y > H + 30) d.dead = true;
+            }
+          }
+          // drops that touch merge; the volume adds up
+          for (let i = 0; i < drops.length; i++) {
+            const a = drops[i]; if (a.t < 0 || a.dead) continue;
+            for (let j = i + 1; j < drops.length; j++) {
+              const b = drops[j]; if (b.t < 0 || b.dead) continue;
+              const dx = a.x - b.x, dy = a.y - b.y, lim = (a.r + b.r) * 0.92;
+              if (dx * dx + dy * dy < lim * lim) {
+                const big = a.r >= b.r ? a : b, small = big === a ? b : a;
+                const v1 = big.r * big.r * big.r, v2 = small.r * small.r * small.r, vt2 = v1 + v2;
+                big.x = (big.x * v1 + small.x * v2) / vt2; big.y = (big.y * v1 + small.y * v2) / vt2;
+                big.r = Math.cbrt(vt2); big.st = Math.max(big.st, 0.4); small.dead = true;
+                if (big !== a) { a.dead = true; }
+              }
+            }
+          }
+          for (let i = drops.length - 1; i >= 0; i--) {
+            const d = drops[i];
+            // smaller drops evaporate first
+            const life = 6 + d.r / K * 2.2;
+            if (d.dead || d.born > life + 8) drops.splice(i, 1);
+          }
+        }
+        function update(dt) {
+          if (!drops.length && !haze.length) return;
+          size(); if (!W) return;
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+          const sc = gl.width / W;
+          for (let i = haze.length - 1; i >= 0; i--) {
+            const h = haze[i]; h.t += dt;
+            if (h.t > 2) { haze.splice(i, 1); continue; }
+            if (h.t < 0) continue;
+            const a = h.t < 0.3 ? h.t / 0.3 : Math.max(0, 1 - (h.t - 0.3) / 1.7);
+            const g = ctx.createRadialGradient(h.x, h.y, 0, h.x, h.y, h.r);
+            g.addColorStop(0, 'rgba(255,244,225,' + (0.12 * a) + ')'); g.addColorStop(0.6, 'rgba(255,240,215,' + (0.05 * a) + ')'); g.addColorStop(1, 'rgba(255,240,215,0)');
+            ctx.fillStyle = g; ctx.fillRect(h.x - h.r, h.y - h.r, h.r * 2, h.r * 2);
+          }
+          step(dt);
+          for (let i = 0; i < drops.length; i++) { const d = drops[i]; if (d.t >= 0 && d.sliding || (d.t >= 0 && d.y - d.y0 > 2)) track(d); }
+          const state = (d) => {
+            const life = 6 + d.r / K * 2.2;
+            let alpha = Math.min(1, d.born / 0.08), grow = 1;
+            if (d.born > life) { const e2 = Math.min(1, (d.born - life) / 8); grow = 1 - 0.55 * e2 * e2; alpha *= 1 - e2 * e2; }
+            return [alpha, grow];
+          };
+          // pass 1: the contact shadows of all drops; pass 2: the drops themselves.
+          // Drops never overlap (touching drops merge), so nothing is ever "in front" of anything else.
+          ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.45)'; ctx.shadowBlur = 1.4 * K; ctx.shadowOffsetY = 1.5 * K; ctx.fillStyle = 'rgba(0,0,0,0.2)';
+          for (let i = 0; i < drops.length; i++) {
+            const d = drops[i]; if (d.t < 0) continue;
+            const [al, gr] = state(d), r = d.r * gr; if (r < 0.45) continue;
+            ctx.globalAlpha = al; blob(d.x, d.y, r, r * d.sq, d, d.st); ctx.fill();
+          }
+          ctx.restore();
+          for (let i = 0; i < drops.length; i++) {
+            const d = drops[i]; if (d.t < 0) continue;
+            const [al, gr] = state(d);
+            lens(d, al, gr, sc);
+          }
+          ctx.globalAlpha = 1;
+        }
+        return { hit, update };
+      }
+      const fx = makeSprayFx(document.getElementById('spray-fx'), document.getElementById('hero-canvas'));
+
+      // ── Hero: perfume diffusing like ink in water, around the flacon ──
+      const sm01 = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+      const hero = (function () {
+        const S = heroS, flask = makeFlask(S.env, false);
+        flask.setLevel(0.9); S.scene.add(flask.group);
+        const mist = new Mist(S.scene, 1500, 0.1, 0xf2e8d6, sprite); mist.k = 0.15;
+        const plume = new Mist(S.scene, 220, 0.55, 0xf0e2c4, sprite); plume.k = 0.03;
+        // Full-screen golden smoke (domain-warped noise), drawn behind everything
+        const smoke = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+          uniforms: { uT: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) }, uMouse: { value: new THREE.Vector2(0.5, 0.5) }, uBurst: { value: 99 }, uBurstPos: { value: new THREE.Vector2(0.7, 0.6) } },
+          depthTest: false, depthWrite: false,
+          vertexShader: 'void main(){ gl_Position = vec4(position.xy, 1.0, 1.0); }',
+          fragmentShader: [
+            'uniform float uT; uniform vec2 uRes; uniform vec2 uMouse; uniform float uBurst; uniform vec2 uBurstPos;',
+            SMOKE_GLSL,
+            'void main(){',
+            '  vec2 uv = gl_FragCoord.xy / uRes; float asp = uRes.x / uRes.y;',
+            '  vec3 col = inkCol(uv, asp, uT, uMouse, uBurstPos, uBurst);',
+            '  vec3 deep = vec3(0.045, 0.032, 0.02);',
+            '  float calm = smoothstep(0.05, 0.8, uv.x);',
+            '  col = mix(deep, col, 0.18 + 0.82 * calm);',
+            '  col *= 1.0 - 0.55 * length(uv - vec2(0.62, 0.5));',
+            '  gl_FragColor = vec4(col, 1.0);',
+            '}'
+          ].join('\n')
+        }));
+        smoke.frustumCulled = false; smoke.renderOrder = -10; S.scene.add(smoke);
+        let spray = 0, nextBurst = 1.6, sinceBurst = 99; const sm = { x: 0.5, y: 0.5 };
+        S.camera.position.set(0, 1.7, 9.2);
+        // The drops land where the visible spray lands: the centre of the spray cone at the
+        // distance the mist travels, and the same width as that cone (the spray cone is
+        // about 6 degrees either side of the nozzle's aim)
+        function fire() {
+          spray = 0.6; sinceBurst = 0;
+          flask.group.updateMatrixWorld(true); flask.sprayOrigin(vA); flask.sprayDir(vB);
+          const W = S.view.w, H = S.view.h, DIST = 1.2, HALF = 0.22;   // where the visible mist is still dense
+          const toScreen = (v) => { const n = v.clone().project(S.camera); return [(n.x * 0.5 + 0.5) * W, (1 - (n.y * 0.5 + 0.5)) * H]; };
+          const pc = vA.clone().addScaledVector(vB, DIST);
+          const right = new THREE.Vector3(1, 0, 0).applyQuaternion(S.camera.quaternion);
+          const c = toScreen(pc), e = toScreen(pc.clone().addScaledVector(right, DIST * HALF));
+          const R = Math.min(Math.max(Math.hypot(e[0] - c[0], e[1] - c[1]), 0.1 * Math.min(W, H)), 0.22 * Math.min(W, H));
+          fx.hit(Math.min(Math.max(c[0], 0.05 * W), 0.95 * W), Math.min(Math.max(c[1], 0.1 * H), 0.9 * H), R, DIST / 3.4);
+        }
+        return {
+          burst: fire,
+          update(dt, t, ptr) {
+            const fx = reduce ? 0 : 1;
+            const cyc = (t % 20) / 20, swing = reduce ? 0 : Math.sin(sm01((cyc - 0.62) / 0.3) * Math.PI);   // a slow swing aside and back, never a full turn
+            flask.group.rotation.y = -0.12 + Math.sin(t * 0.5) * 0.05 * fx + ptr.x * 0.12 - swing * 0.62;
+            const facing = swing < 0.12;
+            flask.group.position.y = Math.sin(t * 0.8) * 0.08 * fx;
+            S.camera.position.x = lerp(S.camera.position.x, ptr.x * 0.6, 0.04);
+            S.camera.position.y = lerp(S.camera.position.y, 1.7 + ptr.y * 0.4, 0.04);
+            S.camera.lookAt(0, 1.55, 0);
+            sm.x = lerp(sm.x, ptr.x * 0.5 + 0.5, 0.05); sm.y = lerp(sm.y, ptr.y * 0.5 + 0.5, 0.05);
+            const U = smoke.material.uniforms;
+            U.uT.value = t * fx + 30; U.uMouse.value.set(sm.x, sm.y);
+            U.uRes.value.set(S.view.w * S.renderer.getPixelRatio(), S.view.h * S.renderer.getPixelRatio());
+            sinceBurst += dt; U.uBurst.value = sinceBurst;
+            const LU = flask.liquid.material.uniforms; LU.uUse.value = 1; LU.uT.value = U.uT.value; LU.uRes.value.copy(U.uRes.value);
+            nextBurst -= dt;
+            if (!reduce && nextBurst <= 0 && facing) { fire(); nextBurst = 5; }
+            if (spray > 0) {
+              spray -= dt; flask.group.updateMatrixWorld(true);
+              flask.sprayOrigin(vA);
+              const n = vA.clone().project(S.camera); U.uBurstPos.value.set(n.x * 0.5 + 0.5, n.y * 0.5 + 0.5);
+              flask.sprayOrigin(vA); flask.sprayDir(vB);
+              mist.emit(vA, vB, Math.ceil(1100 * dt), 0.16, 3.4, 0.5);
+              plume.emit(vA, vB, Math.ceil(110 * dt), 0.32, 1.4, 1.0);
+            }
+            mist.update(dt, 0.05, 0.04); plume.update(dt, 0.25, 0.1);
+            S.renderer.render(S.scene, S.camera);
+          }
+        };
+      })();
+
+      // ── Journey ──
+      const journey = (function () {
+        const S = jS, flask = makeFlask(S.env, true);
+        S.scene.add(flask.group);
+        const disc = new THREE.Mesh(new THREE.CylinderGeometry(3.7, 3.8, 0.18, 72), new THREE.MeshStandardMaterial({ map: woodTexture(), roughness: 0.42, metalness: 0, envMap: S.env, envMapIntensity: 0.55 }));
+        disc.position.y = -0.09; S.scene.add(disc);
+        const ringLine = new THREE.Mesh(new THREE.TorusGeometry(3.7, 0.02, 8, 120), new THREE.MeshStandardMaterial({ color: 0xc9963a, metalness: 1, roughness: 0.3, envMap: S.env }));
+        ringLine.rotation.x = Math.PI / 2; ringLine.position.y = 0.01; S.scene.add(ringLine);
+        const N = 20, ring = new THREE.Group(), mk = makeDropperParts(S.env), bottles = [], drops = [];
+        // a realistic drop: round belly below, tapering to a point above
+        const dropGeo = lathe([[0.001, -0.1], [0.05, -0.085], [0.088, -0.03], [0.095, 0.03], [0.075, 0.1], [0.04, 0.19], [0.012, 0.26], [0.001, 0.29]], 18);
+        const thread = new Mist(S.scene, 500, 0.13, 0xe2a24e, sprite); thread.k = 0.22;   // a faint glowing thread behind each drop
+        const dropMat = new THREE.MeshPhysicalMaterial({ color: 0xd8922e, roughness: 0.12, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.1, emissive: 0x5a2a05, emissiveIntensity: 0.8, envMap: S.env, envMapIntensity: 0.7 });
+        for (let i = 0; i < N; i++) {
+          const hue = (i / N + 0.02) % 1, a = (i / N) * Math.PI * 2;
+          const b = mk(hue, Math.PI / 2 - a); b.position.set(Math.cos(a) * 2.7, 0, Math.sin(a) * 2.7); b.scale.setScalar(0.72);
+          ring.add(b); bottles.push({ b, a });
+          const d = new THREE.Mesh(dropGeo, dropMat); d.visible = false; S.scene.add(d); drops.push(d);
+        }
+        // ripples on the surface where a drop lands
+        const ripGeo = new THREE.RingGeometry(0.9, 1, 64), ripples = [];
+        for (let k = 0; k < 8; k++) {
+          const m = new THREE.Mesh(ripGeo, new THREE.MeshBasicMaterial({ color: 0xf0c070, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, ...ADD_BLEND }));
+          m.rotation.x = -Math.PI / 2; m.visible = false; S.scene.add(m); ripples.push({ m, t: 9 });
+        }
+        S.scene.add(ring);
+        const spray = new Mist(S.scene, 1500, 0.1, 0xf2e8d6, sprite); spray.k = 0.15;
+        const spray2 = new Mist(S.scene, 220, 0.55, 0xf0e2c4, sprite); spray2.k = 0.03;
+        let p = 0, target = 0, sprayT = 0, nextBurst = 0, wasSpray = false, lastStage = -1, lvlS = 0, rp = 0;
+        const imp = new Array(N).fill(false);
+        const qRing = new THREE.Quaternion(), qRingInv = new THREE.Quaternion(), qHover = new THREE.Quaternion(), qHoverL = new THREE.Quaternion(), qId = new THREE.Quaternion();
+        const Yax = new THREE.Vector3(0, 1, 0), tipW = new THREE.Vector3(), dirW = new THREE.Vector3(), hoverW = new THREE.Vector3(), hoverL = new THREE.Vector3(), startL = new THREE.Vector3();
+        const P0 = new THREE.Vector3(), P1 = new THREE.Vector3(), P2 = new THREE.Vector3(), P3 = new THREE.Vector3(), Pq = new THREE.Vector3(), Pn = new THREE.Vector3();
+        const bez = (t, out) => { const u = 1 - t; return out.set(0, 0, 0).addScaledVector(P0, u * u * u).addScaledVector(P1, 3 * u * u * t).addScaledVector(P2, 3 * u * t * t).addScaledVector(P3, t * t * t); };
+        const el = {
+          section: S.section,
+          cards: [...document.querySelectorAll('.j-card')],
+          bars: [...document.querySelectorAll('#j-steps i')],
+          hint: document.getElementById('j-hint')
+        };
+        function stage(pp) { return pp < 0.28 ? 0 : pp < 0.7 ? 1 : 2; }
+        return {
+          update(dt, t) {
+            const rect = el.section.getBoundingClientRect();
+            target = clamp(-rect.top / Math.max(1, rect.height - window.innerHeight), 0, 1);
+            p += (target - p) * (1 - Math.exp(-5 * dt));
+            const st = stage(p);
+            if (st !== lastStage) { el.cards.forEach((c, i) => c.classList.toggle('active', i === st)); lastStage = st; }
+            el.bars[0].style.setProperty('--f', clamp(p / 0.28, 0, 1));
+            el.bars[1].style.setProperty('--f', clamp((p - 0.28) / 0.42, 0, 1));
+            if (el.hint) el.hint.style.opacity = p < 0.04 ? 1 : 0;
+
+            // camera moves in as the story goes on
+            const e = smooth(p);
+            const lift = 0.45 * smooth((p - 0.24) / 0.08) * (1 - smooth((p - 0.68) / 0.08));   // pull back a little while the droppers work
+            if (!S.view.wide) { S.camera.zoom = lerp(0.55, 0.42, smooth((p - 0.7) / 0.25)) * (1 - 0.14 * lift); S.camera.updateProjectionMatrix(); }
+            S.camera.position.set(0, lerp(7.0, 3.8, e) + 0.6 * lift, lerp(14.5, 12.4, e) + 1.6 * lift);
+            S.camera.lookAt(0, lerp(0.5, 2.0, e) + 1.0 * lift, 0);
+
+            // the wheel turns; each bottle sends one drop, swelling at its own teat, over to the flacon
+            ring.rotation.y = reduce ? 0 : t * 0.12 + p * 1.4;
+            disc.rotation.y = ring.rotation.y;   // the wooden wheel turns with the bottles standing on it
+            const ringScale = 1 - smooth((p - 0.7) / 0.12);
+            ring.scale.setScalar(Math.max(ringScale, 0.0001)); ring.visible = ringScale > 0.01;
+            flask.group.scale.setScalar(1.25 + 0.08 * smooth((p - 0.7) / 0.25));
+            ring.updateMatrixWorld(true); flask.group.updateMatrixWorld(true);
+            const gsc = flask.group.scale.x;
+            const surfY = (0.34 + 1.84 * lvlS) * gsc, mouthY = 2.51 * gsc;
+            let landed = 0;
+            for (let i = 0; i < N; i++) {
+              const a = bottles[i].a, q = clamp((p - (0.26 + i * 0.0165)) / 0.09, 0, 1), bt = bottles[i].b, d = drops[i];
+              const ca = Math.cos(a), sa = Math.sin(a);
+              // the bottles stay on the wheel; the rubber teat gives a little as the drop forms
+              const squeeze = Math.sin(clamp((q - 0.06) / 0.22, 0, 1) * Math.PI);
+              bt.userData.teat.scale.y = 1 - 0.1 * squeeze;
+              // a long, soft curve from the top of the teat to just above the mouth
+              P0.set(ca * 2.7, 1.9, sa * 2.7); ring.localToWorld(P0);
+              P3.set(ca * 0.2, mouthY + 0.4, sa * 0.2);
+              P1.set(P0.x - ca * 0.9, P0.y + 2.0, P0.z - sa * 0.9);
+              P2.set(P3.x + ca * 1.0, P3.y + 1.5, P3.z + sa * 1.0);
+              if (q > 0.08 && q < 0.76 && ring.visible) {
+                d.visible = true;
+                if (q < 0.3) {                          // swells at the teat
+                  const form = smooth((q - 0.08) / 0.22);
+                  d.position.copy(P0); d.position.y += 0.04 * form; d.scale.setScalar(0.7 * form); d.quaternion.copy(qId);
+                } else if (q < 0.62) {                  // drifts across along the curve, belly first
+                  const tt = smooth((q - 0.3) / 0.32);
+                  bez(tt, Pq); bez(Math.min(1, tt + 0.03), Pn); Pn.sub(Pq);
+                  if (Pn.lengthSq() < 1e-8) Pn.set(0, -1, 0);
+                  d.position.copy(Pq); d.scale.set(0.7, 0.7 + 0.5 * Math.min(1, Pn.length() * 8), 0.7);
+                  d.quaternion.setFromUnitVectors(Yax, Pn.normalize().negate());
+                  if (!reduce) thread.emit(Pq, vB.set(0, 0.02, 0), 1, 0.05, 0.05, 0.7);
+                } else {                                 // lets go and falls, stretching as it speeds up
+                  const tau = clamp((q - 0.62) / 0.14, 0, 1);
+                  d.position.set(P3.x, lerp(P3.y, surfY + 0.05, tau * tau), P3.z); d.scale.set(0.8, 0.8 + 0.9 * tau, 0.8); d.quaternion.copy(qId);
+                  if (!reduce) thread.emit(d.position, vB.set(0, 0.02, 0), 1, 0.04, 0.05, 0.5);
+                }
+              } else d.visible = false;
+              if (q >= 0.76) {
+                landed++;
+                if (!imp[i] && p < 0.74) { imp[i] = true; const r = ripples[rp++ % ripples.length]; r.t = 0; r.m.position.set(P3.x, surfY + 0.012, P3.z); }
+              } else if (q < 0.3) imp[i] = false;
+            }
+            thread.update(dt, 0.2, 0.0);
+            const lvTarget = p > 0.7 ? 0.97 : (landed / N) * 0.97;
+            lvlS += (lvTarget - lvlS) * (1 - Math.exp(-6 * dt));
+            flask.setLevel(lvlS); flask.setTint(lvlS / 0.97);
+            // the glass itself forms while it fills
+            flask.setBuild(0.12 + 0.88 * smooth((p - 0.2) / 0.44));
+            ripples.forEach((r) => {
+              if (r.t >= 1.4) { r.m.visible = false; return; }
+              r.t += dt; const k = r.t / 1.4, sc2 = 0.07 + k * 0.6;
+              r.m.visible = true; r.m.scale.set(sc2, sc2, sc2); r.m.material.opacity = 0.55 * (1 - k) * (1 - k);
+            });
+            const rw = S.view.w * S.renderer.getPixelRatio(), rh = S.view.h * S.renderer.getPixelRatio();
+            [flask.liquid.material.uniforms, mk.liq.uniforms].forEach((U2) => { U2.uUse.value = 2; U2.uT.value = t; U2.uRes.value.set(rw, rh); });
+
+            // cap closes at the end
+            const capE = smooth((p - 0.72) / 0.14);
+            flask.cap.visible = p > 0.7; flask.cap.position.y = (1 - capE) * 2.6;
+            const open = p > 0.7 && capE < 0.98;
+            flask.group.scale.setScalar(1.25 + 0.08 * smooth((p - 0.7) / 0.25));
+            flask.group.rotation.y = lerp(-0.2, -0.55, smooth((p - 0.6) / 0.3)) + (reduce ? 0 : Math.sin(t * 0.4) * 0.06);
+
+            // spray at the very end
+            const spraying = p > 0.88;
+            if (spraying && !wasSpray) { sprayT = 0.6; nextBurst = 3.4; }
+            wasSpray = spraying;
+            if (spraying && !reduce) { nextBurst -= dt; if (nextBurst <= 0) { sprayT = 0.55; nextBurst = 3.4; } }
+            if (sprayT > 0) {
+              sprayT -= dt; flask.group.updateMatrixWorld(true);
+              flask.sprayOrigin(vA); flask.sprayDir(vB);
+              spray.emit(vA, vB, Math.ceil(1100 * dt), 0.16, 3.4, 0.5);
+              spray2.emit(vA, vB, Math.ceil(110 * dt), 0.32, 1.4, 1.0);
+            }
+            spray.update(dt, 0.05, 0.04); spray2.update(dt, 0.25, 0.1);
+            S.renderer.render(S.scene, S.camera);
+          }
+        };
+      })();
+
+      // ── Shared loop: only draw what is on screen ──
+      const ptr = { x: 0, y: 0 };
+      window.addEventListener('pointermove', (e) => { ptr.x = (e.clientX / innerWidth - 0.5) * 2; ptr.y = -(e.clientY / innerHeight - 0.5) * 2; }, { passive: true });
+      heroS.renderer.domElement.addEventListener('pointerdown', () => hero.burst());
+      const vis = new IntersectionObserver((es) => es.forEach((e) => {
+        if (e.target === heroS.section) heroS.visible = e.isIntersecting;
+        if (e.target === jS.section) jS.visible = e.isIntersecting;
+      }), { rootMargin: '120px' });
+      vis.observe(heroS.section); vis.observe(jS.section);
+      let last = performance.now(), tt = 0;
+      function frame(now) {
+        requestAnimationFrame(frame);
+        if (document.hidden) { last = now; return; }
+        const dt = Math.min((now - last) / 1000, 0.05); last = now; tt += dt;
+        if (heroS.visible) { hero.update(dt, tt, ptr); fx.update(dt); }
+        if (jS.visible) journey.update(dt, tt);
+      }
+      requestAnimationFrame(frame);
+      [heroS, jS].forEach((S) => S.renderer.domElement.addEventListener('webglcontextlost', (e) => { e.preventDefault(); root.classList.add('no-gl'); }));
+    })();
+  </script>
+</body>
+</html>
