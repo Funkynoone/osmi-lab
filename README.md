@@ -2,7 +2,19 @@
 
 Software behind **Osmi Lab**, a hands-on perfumery workshop in Groningen. Guests smell 20 raw materials, learn how accords work and leave with a 10 ml perfume they formulated themselves. This repository holds every piece of software that runs the experience, from the tablet each guest uses to the page that sends their formula by email.
 
-> **How this was built.** I run the workshop; I am not a software engineer. All code here was written by AI coding agents (Claude Code) working from my specifications, and I tested it in real workshops. I decide what to build, how the experience should flow and what counts as working. The agents write and refactor the code.
+> **How this was built.** I run the workshop; I am not a software engineer. All code here was written by Claude Code (an AI coding agent) from my specifications. I decide what to build, how the experience should flow and what counts as working, and I tested it in real workshops.
+
+## What it does
+
+- Each guest works on a tablet: smells and rates about 20 materials, does an accord quiz and a colour association, then builds and names their own formula.
+- The host runs the session from a browser, sees every guest live and can edit a guest's formula. The guest's tablet updates in real time.
+- A dashboard shows sessions and statistics: materials used and preferred, average compositions, results.
+- When the session ends, an automated email sends each guest their formula, with checks against double sends.
+- A public website carries photos, video and booking links.
+
+## Why it is useful
+
+It lets one host run a hands-on experience for up to 4 guests at a time, with the data capture and the follow-up handled by software.
 
 | Guest tablet: choose a colour for each material | Guest tablet: the finished formula |
 |---|---|
@@ -46,6 +58,10 @@ Each folder has its own README.
 - The Android app needs its own `google-services.json` (not included, ignored by Git). See [`app/README.md`](app/README.md).
 - Guest names and email addresses are stored in Firestore while a session runs. Nothing from real sessions is in this repository.
 - The perfume formulas shown in screenshots are test data.
+
+## Built with
+
+Flutter and Firebase (guest app), single-file HTML and JavaScript (host tools), Google Apps Script (email), Cloud Firestore.
 
 ## Status
 
