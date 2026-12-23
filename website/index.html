@@ -716,7 +716,8 @@
         g.setAttribute('color', new THREE.BufferAttribute(this.col, 3));
         this.color = new THREE.Color(color);
         this.points = new THREE.Points(g, new THREE.PointsMaterial({ size, map: sprite, vertexColors: true, transparent: true, ...ADD_BLEND, depthWrite: false, sizeAttenuation: true }));
-        this.points.frustumCulled = false; scene.add(this.points);
+        this.points.frustumCulled = false; this.points.renderOrder = 5;   // the mist is drawn over the bottle pictures
+        scene.add(this.points);
       }
       Mist.prototype.emit = function (o, d, count, spread, speed, ttl) {
         for (let k = 0; k < count; k++) {
@@ -742,57 +743,6 @@
         this.points.geometry.attributes.color.needsUpdate = true;
       };
 
-      // ── Realistic bottles ─────────────────────────────────────────────────────
-      function roundedRect(w, d, r) {
-        const s = new THREE.Shape(), x = -w / 2, y = -d / 2;
-        s.moveTo(x + r, y); s.lineTo(x + w - r, y); s.quadraticCurveTo(x + w, y, x + w, y + r);
-        s.lineTo(x + w, y + d - r); s.quadraticCurveTo(x + w, y + d, x + w - r, y + d);
-        s.lineTo(x + r, y + d); s.quadraticCurveTo(x, y + d, x, y + d - r);
-        s.lineTo(x, y + r); s.quadraticCurveTo(x, y, x + r, y);
-        return s;
-      }
-      // A rounded rectangular block standing on y = 0
-      function prism(w, d, r, h, b) {
-        const g = new THREE.ExtrudeGeometry(roundedRect(w - 2 * b, d - 2 * b, Math.max(r - b, 0.02)), { depth: h - 2 * b, bevelEnabled: b > 0, bevelThickness: b, bevelSize: b, bevelSegments: 5, curveSegments: 12 });
-        g.rotateX(-Math.PI / 2); g.translate(0, b, 0);
-        return g;
-      }
-      // Clear glass seen as bright edges (fresnel) ...
-      function fresnelMat(strength) {
-        return new THREE.ShaderMaterial({
-          transparent: true, depthWrite: false, side: THREE.DoubleSide,
-          uniforms: { uK: { value: strength } },
-          vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position,1.0); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
-          fragmentShader: 'uniform float uK; varying vec3 vN; varying vec3 vV; void main(){ float f = pow(1.0 - abs(dot(normalize(vN), normalize(vV))), 2.6); vec3 c = vec3(1.0,0.93,0.8) * (f * 1.6 * uK + 0.02); gl_FragColor = vec4(c, clamp(f * 0.9 * uK + 0.05, 0.0, 1.0)); }'
-        });
-      }
-      // Real glass: thick edges read as dark lines (light is trapped inside)
-      function glassEdgeMat(k) {
-        return new THREE.ShaderMaterial({
-          transparent: true, depthWrite: false, side: THREE.DoubleSide,
-          uniforms: { uK: { value: k } },
-          vertexShader: 'varying vec3 vN; varying vec3 vV; void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position,1.0); vV = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }',
-          fragmentShader: 'uniform float uK; varying vec3 vN; varying vec3 vV; void main(){ float d = abs(dot(normalize(vN), normalize(vV))); float f = pow(1.0 - d, 2.0); gl_FragColor = vec4(vec3(0.015,0.03,0.022), clamp(f * 0.85 * uK + 0.03, 0.0, 0.95)); }'
-        });
-      }
-      // Fine vertical ribs, like a machined ferrule
-      function knurled(rTop, rBot, h, ribs, amp) {
-        const g = new THREE.CylinderGeometry(rTop, rBot, h, ribs * 4, 1, false), pa = g.attributes.position;
-        for (let i = 0; i < pa.count; i++) {
-          const x = pa.getX(i), z = pa.getZ(i), r = Math.hypot(x, z);
-          if (r < 0.01) continue;
-          const k = 1 + amp * Math.sin(Math.atan2(z, x) * ribs);
-          pa.setX(i, x * k); pa.setZ(i, z * k);
-        }
-        g.computeVertexNormals();
-        return g;
-      }
-      // ... plus the studio lights mirrored on the surface (added on top)
-      function mirrorMat(env, k, rough) {
-        return new THREE.MeshStandardMaterial({ color: 0xffffff, metalness: 1, roughness: rough === undefined ? 0.05 : rough, envMap: env, envMapIntensity: k, ...ADD_BLEND, transparent: true, depthWrite: false });
-      }
-      // Golden smoke (domain-warped noise). Used for the hero background and
-      // also seen *through* the liquid in the bottle, so the light behaves.
       const SMOKE_GLSL = [
         'float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
         'float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);',
@@ -818,36 +768,74 @@
         '}'
       ].join('\n');
 
-      function liquidMat(deep, edge) {
-        return new THREE.ShaderMaterial({
-          uniforms: { uDeep: { value: new THREE.Color(deep) }, uEdge: { value: new THREE.Color(edge) }, uUse: { value: 0 }, uT: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) } },
-          vertexShader: 'varying vec3 vN; varying vec3 vV; varying float vY; void main(){ vN = normalize(normalMatrix * normal); vec4 mv = modelViewMatrix * vec4(position,1.0); vV = normalize(-mv.xyz); vY = position.y; gl_Position = projectionMatrix * mv; }',
-          fragmentShader: [
-            'uniform vec3 uDeep; uniform vec3 uEdge; uniform float uUse; uniform float uT; uniform vec2 uRes; varying vec3 vN; varying vec3 vV; varying float vY;',
-            SMOKE_GLSL,
-            'void main(){',
-          '  vec3 n = normalize(vN); float nv = abs(dot(n, normalize(vV))); float rim = pow(1.0 - nv, 1.3);',
-          '  vec3 c;',
-          '  if (uUse > 0.5) {',
-          '    vec2 uv = gl_FragCoord.xy / uRes; float asp = uRes.x / uRes.y;',
-          '    vec2 off = n.xy * 0.045 - (uv - vec2(0.62, 0.5)) * 0.05;',
-          '    vec3 bg;',
-          '    if (uUse > 1.5) { vec2 w = uv + off; float glow = clamp(1.15 - length((w - vec2(0.64, 0.58)) * vec2(1.0, 1.35)) * 1.5, 0.0, 1.0); bg = mix(vec3(0.16, 0.11, 0.05), vec3(1.0, 0.78, 0.44), glow) * (0.8 + 0.4 * fbm(w * 3.0 + vec2(0.0, uT * 0.03))); }',
-          '    else { bg = inkCol(uv + off, asp, uT, vec2(0.5), vec2(0.5), 99.0);',
-          '    vec2 u2 = uv + off; bg = mix(vec3(0.045, 0.032, 0.02), bg, 0.18 + 0.82 * smoothstep(0.05, 0.8, u2.x)); bg *= 1.0 - 0.55 * length(u2 - vec2(0.62, 0.5)); }',
-          '    vec3 absorb = vec3(0.45, 1.0, 2.3);',
-          '    vec3 trans = exp(-absorb * (1.1 + 1.6 * rim));',
-          '    c = bg * trans * 1.7 + uDeep * 0.45 * (0.55 + 0.45 * clamp(vY / 1.8, 0.0, 1.0));',
-          '  } else {',
-          '    c = mix(uEdge * 0.85, uDeep, clamp(rim * 1.1, 0.0, 1.0)); c *= 0.7 + 0.3 * clamp(vY / 1.8, 0.0, 1.0);',
-          '  }',
-          '  c = mix(c, uEdge * 1.1, smoothstep(0.8, 0.97, n.y) * 0.55);',
-          '  float spec = pow(max(dot(n, normalize(vec3(-0.45, 0.55, 0.7))), 0.0), 40.0);',
-          '  c += vec3(1.0, 0.88, 0.65) * spec * 0.22;',
-          '  gl_FragColor = vec4(c, 1.0);',
-          '}'
-        ].join('\n') });
+      // ── Bottles rendered in Blender ───────────────────────────────────────────
+      // Every bottle is a transparent picture placed in the 3D scene; the spray,
+      // drops and filling stay live. Sizes and anchor points come from the renders
+      // (render3d/meta.json). 1 cm of the real bottle = FLASK_U scene units.
+      const R3D = 'render3d/', FLASK_U = 0.282, DROP_U = 0.248;
+      const two = (i) => (i < 10 ? '0' : '') + i;
+      function picture(src) {
+        const img = new Image(); img.decoding = 'async';
+        img.load = () => { if (!img.src) img.src = R3D + src; };
+        let tries = 0;   // a dropped download is asked for again
+        img.onerror = () => { if (++tries < 4) setTimeout(() => { img.src = R3D + src + '?r=' + tries; }, 500 * tries); };
+        return img;
       }
+      function pictureMaterial() {
+        const tex = new THREE.Texture();
+        tex.encoding = THREE.sRGBEncoding; tex.generateMipmaps = false; tex.minFilter = THREE.LinearFilter;
+        return new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false, opacity: 0 });
+      }
+      // Puts picture i of a set on the material; uses the nearest one that has arrived
+      function setPicture(mat, set, i) {
+        i = Math.round(clamp(i, 0, set.length - 1));
+        for (let d = 0; d < set.length; d++) {
+          const a = set[i - d], b = set[i + d], img = a && a.complete && a.naturalWidth ? a : b && b.complete && b.naturalWidth ? b : null;
+          if (!img) continue;
+          if (mat.map.image !== img) { mat.map.image = img; mat.map.needsUpdate = true; }
+          return true;
+        }
+        return false;
+      }
+      function pictureSprite(mat, w, h, ax, ay, order) {
+        const s = new THREE.Sprite(mat); s.center.set(ax, ay); s.scale.set(w, h, 1); s.renderOrder = order;
+        return s;
+      }
+
+      const CLOSED = [], OPEN = [], PUMP = [picture('pump.webp')];
+      for (let i = 0; i < 45; i++) CLOSED.push(picture('closed_' + two(i) + '.webp'));   // turned -54° … +12°
+      for (let i = 0; i < 40; i++) OPEN.push(picture('open_' + two(i) + '.webp'));       // empty … full
+
+      // The "osmi" flacon. closed = with its pump; open + cap = the filling stage
+      function makeFlask(withShadow, filling) {
+        const group = new THREE.Group();
+        const W = 8 * FLASK_U, H = 12.4 * FLASK_U;
+        const closedM = pictureMaterial(), openM = pictureMaterial(), pumpM = pictureMaterial();
+        const closed = pictureSprite(closedM, W, H, 0.5, 0.0663, 2);
+        const open = pictureSprite(openM, W, H, 0.5, 0.0743, 2);
+        const cap = pictureSprite(pumpM, W, H, 0.5, 0.0743, 3);
+        const nozzle = new THREE.Object3D(); nozzle.position.set(0, 10.5 * FLASK_U, 0.25);
+        group.add(closed, open, cap, nozzle);
+        if (withShadow) group.add(contactShadow(1.9));
+        let level = 0, build = 1;
+        return {
+          group, cap, nozzle,
+          load() { [CLOSED[28], CLOSED[10]].concat(CLOSED, filling ? OPEN.concat(PUMP) : []).forEach((i) => i.load()); },
+          setLevel(t) { level = t; },
+          setBuild(b) { build = clamp(b, 0, 1); },
+          // call once per frame, after the rotation is set; isOpen shows the neck without the pump
+          draw(isOpen) {
+            const deg = group.rotation.y * 180 / Math.PI;
+            open.visible = !!isOpen; closed.visible = !isOpen;
+            if (isOpen) openM.opacity = setPicture(openM, OPEN, level / 0.97 * (OPEN.length - 1)) ? 0.25 + 0.75 * build : 0;
+            else closedM.opacity = setPicture(closedM, CLOSED, (deg + 54) / 1.5) ? 1 : 0;
+            pumpM.opacity = isOpen && setPicture(pumpM, PUMP, 0) ? 1 : 0;
+          },
+          sprayOrigin(v) { return nozzle.getWorldPosition(v); },
+          sprayDir(v) { return v.set(0, 0.04, 1).applyQuaternion(group.getWorldQuaternion(new THREE.Quaternion())); }
+        };
+      }
+
       function shadowTex() {
         const c = document.createElement('canvas'); c.width = c.height = 128;
         const x = c.getContext('2d'), g = x.createRadialGradient(64, 64, 8, 64, 64, 64);
@@ -861,156 +849,36 @@
         m.rotation.x = -Math.PI / 2; m.position.y = 0.004; m.renderOrder = 0;
         return m;
       }
-      // Paper label for the front of the flask: "osmi"
-      function labelTexture() {
-        const c = document.createElement('canvas'); c.width = 512; c.height = 300;
-        const tex = new THREE.CanvasTexture(c); tex.anisotropy = 4;
-        function draw() {
-          const x = c.getContext('2d');
-          x.fillStyle = '#efe6d3'; x.fillRect(0, 0, 512, 300);
-          x.fillStyle = 'rgba(0,0,0,0.04)'; for (let i = 0; i < 900; i++) x.fillRect(Math.random() * 512, Math.random() * 300, 1.5, 1.5);
-          x.strokeStyle = '#b98a35'; x.lineWidth = 2; x.strokeRect(14, 14, 484, 272);
-          x.fillStyle = '#26201a'; x.textAlign = 'center'; x.textBaseline = 'middle';
-          x.font = 'italic 300 150px "Cormorant Garamond", Georgia, serif'; x.fillText('osmi', 256, 125);
-          x.font = '500 22px "Jost", Arial, sans-serif'; x.fillStyle = '#8b6520';
-          if ('letterSpacing' in x) x.letterSpacing = '6px';
-          x.fillText('EAU DE PARFUM', 256, 218); x.fillText('10 ML', 256, 252);
-          tex.needsUpdate = true;
-        }
-        draw();
-        if (document.fonts && document.fonts.load) document.fonts.load('italic 300 150px "Cormorant Garamond"').then(draw).catch(() => {});
-        return tex;
-      }
-      const LABEL_TEX = labelTexture();
-
-      // Dark walnut for the tasting wheel
-      function woodTexture() {
-        const c = document.createElement('canvas'); c.width = 512; c.height = 512;
-        const x = c.getContext('2d'); x.fillStyle = '#4a2c16'; x.fillRect(0, 0, 512, 512);
-        for (let i = 0; i < 260; i++) {
-          const y = Math.random() * 512, a = 0.05 + Math.random() * 0.12;
-          x.strokeStyle = Math.random() < 0.5 ? 'rgba(20,10,4,' + a + ')' : 'rgba(150,95,50,' + a + ')';
-          x.lineWidth = 0.6 + Math.random() * 2.2; x.beginPath(); x.moveTo(0, y);
-          x.bezierCurveTo(170, y + (Math.random() - 0.5) * 14, 340, y + (Math.random() - 0.5) * 14, 512, y + (Math.random() - 0.5) * 8); x.stroke();
-        }
-        const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t;
-      }
-
-      // The spray bottle: thick-based rectangular flacon, silver collar, black pump
-      function makeFlask(env, withShadow) {
-        const group = new THREE.Group();
-        const W = 1.9, D = 1.25, H = 2.3, WALL = 0.1, BASE = 0.34;
-        const outerGeo = prism(W, D, 0.28, H, 0.07);
-        const glass = new THREE.Mesh(outerGeo, glassEdgeMat(1)); glass.renderOrder = 4;
-        const mirror = new THREE.Mesh(outerGeo, mirrorMat(env, 0.035, 0.16)); mirror.renderOrder = 5;
-        // inner wall of the cavity: a second, fainter surface gives the glass its thickness
-        const cavity = new THREE.Mesh(prism(W - 2 * WALL + 0.02, D - 2 * WALL + 0.02, 0.2, H - BASE - 0.02, 0.0), glassEdgeMat(0.7)); cavity.position.y = BASE - 0.02; cavity.renderOrder = 4;
-        const liqH = H - BASE - 0.12;
-        const liquid = new THREE.Mesh(prism(W - 2 * WALL, D - 2 * WALL, 0.2, liqH, 0.0), liquidMat(0x7a3d05, 0xf0b44a));
-        liquid.position.y = BASE; liquid.renderOrder = 1;
-        // thick glass base catches light
-        const base = new THREE.Mesh(prism(W - 0.04, D - 0.04, 0.26, BASE + 0.03, 0.0), glassEdgeMat(1.3)); base.renderOrder = 3;
-        // crisp bright edges, the catch-light along every glass edge
-        const edges = new THREE.LineSegments(new THREE.EdgesGeometry(outerGeo, 38), new THREE.LineBasicMaterial({ color: 0xfff1da, transparent: true, opacity: 0.5, ...ADD_BLEND, depthWrite: false })); edges.renderOrder = 6;
-        // glass neck
-        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.4, 0.26, 40), glassEdgeMat(1)); neck.position.y = H + 0.08; neck.renderOrder = 4;
-        // dip tube
-        const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, H - 0.2, 12), new THREE.MeshBasicMaterial({ color: 0xffe9c2, transparent: true, opacity: 0.4, ...ADD_BLEND, depthWrite: false }));
-        tube.position.set(0.18, (H - 0.2) / 2 + 0.12, -0.05); tube.renderOrder = 3;
-        // label on the front face
-        const label = new THREE.Mesh(new THREE.PlaneGeometry(1.22, 0.72), new THREE.MeshStandardMaterial({ map: LABEL_TEX, roughness: 0.55, metalness: 0, envMap: env, envMapIntensity: 0.25, transparent: true }));
-        label.position.set(0, 1.3, D / 2 + 0.012); label.renderOrder = 6;
-        // sprayer: slim smooth aluminium collar and a compact gold actuator
-        const cap = new THREE.Group();
-        const silver = new THREE.MeshStandardMaterial({ color: 0xcfcac0, metalness: 1, roughness: 0.38, envMap: env, envMapIntensity: 1.0 });
-        const goldM = new THREE.MeshStandardMaterial({ color: 0xbf9444, metalness: 1, roughness: 0.34, envMap: env, envMapIntensity: 1.0 });
-        const dark = new THREE.MeshStandardMaterial({ color: 0x0b0907, metalness: 0.3, roughness: 0.55, envMap: env, envMapIntensity: 0.3 });
-        const ferrule = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.33, 0.2, 64), silver); ferrule.position.y = H + 0.23;
-        const lip = new THREE.Mesh(new THREE.CylinderGeometry(0.345, 0.345, 0.025, 64), silver); lip.position.y = H + 0.135;
-        const act = new THREE.Mesh(prism(0.5, 0.4, 0.09, 0.4, 0.03), goldM); act.position.y = H + 0.33;
-        const actTop = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.01, 0.22), dark); actTop.position.set(0, H + 0.73, 0);
-        const nzRing = new THREE.Mesh(new THREE.TorusGeometry(0.045, 0.011, 10, 28), silver); nzRing.position.set(0, H + 0.56, 0.205);
-        const nzHole = new THREE.Mesh(new THREE.CircleGeometry(0.034, 24), dark); nzHole.position.set(0, H + 0.56, 0.203);
-        cap.add(ferrule, lip, act, actTop, nzRing, nzHole);
-        const nozzle = new THREE.Object3D(); nozzle.position.set(0, H + 0.56, 0.27); cap.add(nozzle);
-        group.add(liquid, base, tube, cavity, glass, mirror, edges, neck, label, cap);
-        if (withShadow) { const sh = contactShadow(2.2); group.add(sh); }
-        return {
-          group, cap, liquid, nozzle,
-          setLevel(t) { liquid.scale.y = Math.max(0.001, t); liquid.visible = t > 0.002; },
-          // 0 = a faint ghost of the bottle, 1 = finished glass
-          setBuild(b) {
-            const k = clamp(b, 0, 1);
-            glass.material.uniforms.uK.value = k; cavity.material.uniforms.uK.value = 0.7 * k; neck.material.uniforms.uK.value = k; base.material.uniforms.uK.value = 1.3 * k;
-            mirror.material.opacity = k; edges.material.opacity = 0.5 * k;
-            label.material.opacity = smooth((k - 0.4) / 0.6); label.visible = label.material.opacity > 0.01;
-          },
-          setTint(t) { liquid.material.uniforms.uDeep.value.setHex(0xa8742a).lerp(new THREE.Color(0x6e3604), t); liquid.material.uniforms.uEdge.value.setHex(0xe9cc8a).lerp(new THREE.Color(0xf0b44a), t); },
-          sprayOrigin(v) { return nozzle.getWorldPosition(v); },
-          sprayDir(v) { return v.set(0, 0.16, 1).applyQuaternion(group.getWorldQuaternion(new THREE.Quaternion())); }
-        };
-      }
-
-      // An amber 50ml bottle with a white ribbed cap and a red rubber teat,
-      // like the ones on the tasting wheel (modelled on the workshop photos)
-      const KIT = [['Bergamot EO', 10], ['Ambroxan', 10], ['Methyl Anthranilate', 10], ['Gamma Octalactone', 10], ['Green Mandarin', 10], ['Heliotropex', 10], ['Ethyl Maltol', 10], ['Veramoss', 10], ['Safraleine', 1], ['Phenyl Ethyl Alcohol', 10], ['Cedramber', 10], ['Iso E Super', 10], ['Habanolide', 10], ['Bacdanol', 10], ['Coumarin', 10], ['Vanillin', 10], ['Castoreum', 1], ['Cassis Base 435B', 1], ['Cedarwood Texas EO', 10], ['Patchouli EO', 10]];
-      function handLabel(name, pct) {
-        const c = document.createElement('canvas'); c.width = 256; c.height = 200;
-        const t = new THREE.CanvasTexture(c); t.anisotropy = 4;
-        function draw() {
-          const x = c.getContext('2d');
-          x.fillStyle = '#f6f2e8'; x.fillRect(0, 0, 256, 200);
-          x.fillStyle = 'rgba(0,0,0,0.035)'; for (let i = 0; i < 300; i++) x.fillRect(Math.random() * 256, Math.random() * 200, 1.2, 1.2);
-          x.fillStyle = '#26356a'; x.textAlign = 'center'; x.textBaseline = 'middle';
-          const words = name.split(' '), lines = [];
-          let cur = '';
-          words.forEach((w) => { if ((cur + ' ' + w).trim().length > 11) { lines.push(cur); cur = w; } else cur = (cur + ' ' + w).trim(); });
-          lines.push(cur); lines.push(pct + '%');
-          const fs = lines.length > 3 ? 34 : 40;
-          x.font = 'italic 400 ' + fs + 'px "Segoe Script","Bradley Hand","Comic Sans MS","Cormorant Garamond",cursive';
-          lines.forEach((l, i) => x.fillText(l, 128 + (i % 2 ? 4 : -4), 100 + (i - (lines.length - 1) / 2) * (fs + 8)));
-          t.needsUpdate = true;
-        }
-        draw();
-        return t;
-      }
-      function capTexture() {
-        const c = document.createElement('canvas'); c.width = 512; c.height = 64;
-        const x = c.getContext('2d'); x.fillStyle = '#f1efe9'; x.fillRect(0, 0, 512, 64);
-        for (let i = 0; i < 48; i++) { x.fillStyle = 'rgba(70,60,50,0.22)'; x.fillRect(i * (512 / 48), 0, 3, 64); x.fillStyle = 'rgba(255,255,255,0.6)'; x.fillRect(i * (512 / 48) + 3, 0, 2, 64); }
-        const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; return t;
-      }
-      function makeDropperParts(env) {
-        const capM = new THREE.MeshStandardMaterial({ map: capTexture(), roughness: 0.62, metalness: 0, envMap: env, envMapIntensity: 0.18 });
-        const red = new THREE.MeshPhysicalMaterial({ color: 0xa8120d, roughness: 0.66, clearcoat: 0, envMap: env, envMapIntensity: 0.12 });
-        // Boston-round bottle: straight sides, rounded shoulder, short neck
-        const bodyGeo = lathe([[0.001, 0], [0.42, 0], [0.5, 0.07], [0.5, 1.02], [0.47, 1.16], [0.38, 1.27], [0.27, 1.33], [0.25, 1.42]], 44);
-        // the perfume oil inside, with air above it
-        const liqGeo = lathe([[0.001, 0.1], [0.37, 0.1], [0.45, 0.17], [0.45, 0.8], [0.001, 0.8]], 40);
-        const capGeo = lathe([[0.001, 0], [0.33, 0], [0.34, 0.03], [0.34, 0.4], [0.32, 0.44], [0.001, 0.44]], 48);
-        const teatGeo = lathe([[0.001, 0], [0.2, 0], [0.2, 0.05], [0.15, 0.12], [0.15, 0.6], [0.14, 0.7], [0.1, 0.78], [0.001, 0.82]], 32);
-        const labelGeo = new THREE.CylinderGeometry(0.508, 0.508, 0.62, 32, 1, true, -1.2, 2.4);
-        const shadow = contactShadow(0.9);
-        const liqM = liquidMat(0x7a3d05, 0xf0b44a);            // shared, lit from behind
-        const tintM = new THREE.MeshBasicMaterial({ color: 0x6a3208, transparent: true, opacity: 0.34, depthWrite: false });   // the amber of the glass itself
-        const edgeM = glassEdgeMat(1.0), sheenM = mirrorMat(env, 0.03, 0.4);
-        let n = 0;
-        const make = function (hue, facing, noShadow) {
-          const kit = KIT[n++ % KIT.length];
-          const g = new THREE.Group(), inner = new THREE.Group(); inner.rotation.y = facing || 0;
-          const liq = new THREE.Mesh(liqGeo, liqM); liq.renderOrder = 1;
-          const tint = new THREE.Mesh(bodyGeo, tintM); tint.renderOrder = 3;
-          const glass = new THREE.Mesh(bodyGeo, edgeM); glass.renderOrder = 4;
-          const sheen = new THREE.Mesh(bodyGeo, sheenM); sheen.renderOrder = 5;
-          const label = new THREE.Mesh(labelGeo, new THREE.MeshStandardMaterial({ map: handLabel(kit[0], kit[1]), roughness: 0.7, envMap: env, envMapIntensity: 0.15, side: THREE.DoubleSide })); label.position.y = 0.5; label.renderOrder = 6;
-          const cap = new THREE.Mesh(capGeo, capM); cap.position.y = 1.36;
-          const teat = new THREE.Mesh(teatGeo, red); teat.position.y = 1.76;
-          inner.add(liq, tint, glass, sheen, label, cap, teat); g.add(inner);
-          g.userData.teat = teat;
-          if (!noShadow) g.add(shadow.clone());
+      // Amber dropper bottles for the tasting wheel. They are round, so one picture
+      // serves every position on the wheel; three camera heights are rendered.
+      function makeDroppers() {
+        const VIEWS = [[8, 0.0688], [16, 0.0863], [25, 0.1147]];   // camera height in degrees, base point in the picture
+        const W = 4.4 * DROP_U, H = 11.8 * DROP_U;
+        const body = VIEWS.map((v, i) => picture('dropper' + i + '_body.webp'));
+        const teat = VIEWS.map((v, i) => picture('dropper' + i + '_teat.webp'));
+        const bodyM = pictureMaterial(), teatM = pictureMaterial(), all = [];
+        const shadow = contactShadow(0.75);
+        let view = 1;
+        const make = function () {
+          const g = new THREE.Group();
+          const b = pictureSprite(bodyM, W, H, 0.5, VIEWS[view][1], 2), t = pictureSprite(teatM, W, H, 0.5, VIEWS[view][1], 2);
+          g.add(shadow.clone(), b, t);
+          const d = { b, t, k: 1 }; all.push(d);
+          // the rubber teat gives a little: stretch about its own foot
+          g.userData.squeeze = (k) => { d.k = k; };
           return g;
         };
-        make.liq = liqM;
+        make.load = () => body.concat(teat).forEach((i) => i.load());
+        make.draw = (elev) => {
+          view = elev < 12 ? 0 : elev < 20.5 ? 1 : 2;
+          const [deg, ay] = VIEWS[view], foot = ay + 8.29 * Math.cos(deg * Math.PI / 180) / 11.8;
+          const ok = setPicture(bodyM, [body[view]], 0) && setPicture(teatM, [teat[view]], 0);
+          bodyM.opacity = teatM.opacity = ok ? 1 : 0;
+          all.forEach((d) => {
+            d.b.center.y = ay;
+            d.t.scale.y = H * d.k; d.t.center.y = foot - (foot - ay) / d.k;
+          });
+        };
         return make;
       }
 
@@ -1039,7 +907,7 @@
 
       let sprite, heroS, jS;
       try {
-        heroS = setup(document.getElementById('hero-canvas'), document.getElementById('hero'), { y: -0.36, zoom: 0.5 });
+        heroS = setup(document.getElementById('hero-canvas'), document.getElementById('hero'), { y: -0.28, zoom: 0.5 });
         jS = setup(document.getElementById('journey-canvas'), document.getElementById('journey'), { y: 0.1, zoom: 0.55 });
       } catch (err) { root.classList.add('no-gl'); return; }
       heroS.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5)); // the smoke is shader-heavy
@@ -1229,8 +1097,8 @@
       // ── Hero: perfume diffusing like ink in water, around the flacon ──
       const sm01 = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
       const hero = (function () {
-        const S = heroS, flask = makeFlask(S.env, false);
-        flask.setLevel(0.9); S.scene.add(flask.group);
+        const S = heroS, flask = makeFlask(false, false);
+        flask.load(); S.scene.add(flask.group);
         const mist = new Mist(S.scene, 1500, 0.1, 0xf2e8d6, sprite); mist.k = 0.15;
         const plume = new Mist(S.scene, 220, 0.55, 0xf0e2c4, sprite); plume.k = 0.03;
         // Full-screen golden smoke (domain-warped noise), drawn behind everything
@@ -1285,7 +1153,7 @@
             U.uT.value = t * fx + 30; U.uMouse.value.set(sm.x, sm.y);
             U.uRes.value.set(S.view.w * S.renderer.getPixelRatio(), S.view.h * S.renderer.getPixelRatio());
             sinceBurst += dt; U.uBurst.value = sinceBurst;
-            const LU = flask.liquid.material.uniforms; LU.uUse.value = 1; LU.uT.value = U.uT.value; LU.uRes.value.copy(U.uRes.value);
+            flask.draw(false);
             nextBurst -= dt;
             if (!reduce && nextBurst <= 0 && facing) { fire(); nextBurst = 5; }
             if (spray > 0) {
@@ -1304,20 +1172,28 @@
 
       // ── Journey ──
       const journey = (function () {
-        const S = jS, flask = makeFlask(S.env, true);
+        const S = jS, flask = makeFlask(true, true);
         S.scene.add(flask.group);
-        const disc = new THREE.Mesh(new THREE.CylinderGeometry(3.7, 3.8, 0.18, 72), new THREE.MeshStandardMaterial({ map: woodTexture(), roughness: 0.42, metalness: 0, envMap: S.env, envMapIntensity: 0.55 }));
-        disc.position.y = -0.09; S.scene.add(disc);
-        const ringLine = new THREE.Mesh(new THREE.TorusGeometry(3.7, 0.02, 8, 120), new THREE.MeshStandardMaterial({ color: 0xc9963a, metalness: 1, roughness: 0.3, envMap: S.env }));
-        ringLine.rotation.x = Math.PI / 2; ringLine.position.y = 0.01; S.scene.add(ringLine);
-        const N = 20, ring = new THREE.Group(), mk = makeDropperParts(S.env), bottles = [], drops = [];
+        // the wooden wheel: its top is a picture rendered from straight above
+        const disc = new THREE.Group();
+        const woodM = new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, opacity: 0 });
+        const wheelImg = picture('wheel.webp');
+        wheelImg.onload = () => {
+          const t = new THREE.Texture(wheelImg); t.encoding = THREE.sRGBEncoding; t.anisotropy = 4; t.needsUpdate = true;
+          woodM.map = t; woodM.opacity = 1; woodM.needsUpdate = true;
+        };
+        const top = new THREE.Mesh(new THREE.PlaneGeometry(7.5, 7.5), woodM); top.rotation.x = -Math.PI / 2; top.renderOrder = -2;
+        const side = new THREE.Mesh(new THREE.CylinderGeometry(3.74, 3.7, 0.18, 96, 1, true), new THREE.MeshBasicMaterial({ color: 0x1d0f07 }));
+        side.position.y = -0.1;
+        disc.add(side, top); S.scene.add(disc);
+        const N = 20, ring = new THREE.Group(), mk = makeDroppers(), bottles = [], drops = [];
         // a realistic drop: round belly below, tapering to a point above
         const dropGeo = lathe([[0.001, -0.1], [0.05, -0.085], [0.088, -0.03], [0.095, 0.03], [0.075, 0.1], [0.04, 0.19], [0.012, 0.26], [0.001, 0.29]], 18);
         const thread = new Mist(S.scene, 500, 0.13, 0xe2a24e, sprite); thread.k = 0.22;   // a faint glowing thread behind each drop
         const dropMat = new THREE.MeshPhysicalMaterial({ color: 0xd8922e, roughness: 0.12, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.1, emissive: 0x5a2a05, emissiveIntensity: 0.8, envMap: S.env, envMapIntensity: 0.7 });
         for (let i = 0; i < N; i++) {
-          const hue = (i / N + 0.02) % 1, a = (i / N) * Math.PI * 2;
-          const b = mk(hue, Math.PI / 2 - a); b.position.set(Math.cos(a) * 2.7, 0, Math.sin(a) * 2.7); b.scale.setScalar(0.72);
+          const a = (i / N) * Math.PI * 2;
+          const b = mk(); b.position.set(Math.cos(a) * 2.7, 0, Math.sin(a) * 2.7); b.scale.setScalar(0.72);
           ring.add(b); bottles.push({ b, a });
           const d = new THREE.Mesh(dropGeo, dropMat); d.visible = false; S.scene.add(d); drops.push(d);
         }
@@ -1325,9 +1201,12 @@
         const ripGeo = new THREE.RingGeometry(0.9, 1, 64), ripples = [];
         for (let k = 0; k < 8; k++) {
           const m = new THREE.Mesh(ripGeo, new THREE.MeshBasicMaterial({ color: 0xf0c070, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, ...ADD_BLEND }));
-          m.rotation.x = -Math.PI / 2; m.visible = false; S.scene.add(m); ripples.push({ m, t: 9 });
+          m.rotation.x = -Math.PI / 2; m.visible = false; m.renderOrder = 4; S.scene.add(m); ripples.push({ m, t: 9 });
         }
         S.scene.add(ring);
+        // fetch the pictures once the page itself is in
+        const fetchAll = () => { wheelImg.load(); mk.load(); flask.load(); };
+        if (document.readyState === 'complete') fetchAll(); else window.addEventListener('load', fetchAll);
         const spray = new Mist(S.scene, 1500, 0.1, 0xf2e8d6, sprite); spray.k = 0.15;
         const spray2 = new Mist(S.scene, 220, 0.55, 0xf0e2c4, sprite); spray2.k = 0.03;
         let p = 0, target = 0, sprayT = 0, nextBurst = 0, wasSpray = false, lastStage = -1, lvlS = 0, rp = 0;
@@ -1369,14 +1248,14 @@
             flask.group.scale.setScalar(1.25 + 0.08 * smooth((p - 0.7) / 0.25));
             ring.updateMatrixWorld(true); flask.group.updateMatrixWorld(true);
             const gsc = flask.group.scale.x;
-            const surfY = (0.34 + 1.84 * lvlS) * gsc, mouthY = 2.51 * gsc;
+            const surfY = (0.23 + 2.11 * lvlS) * gsc, mouthY = 2.81 * gsc;
             let landed = 0;
             for (let i = 0; i < N; i++) {
               const a = bottles[i].a, q = clamp((p - (0.26 + i * 0.0165)) / 0.09, 0, 1), bt = bottles[i].b, d = drops[i];
               const ca = Math.cos(a), sa = Math.sin(a);
               // the bottles stay on the wheel; the rubber teat gives a little as the drop forms
               const squeeze = Math.sin(clamp((q - 0.06) / 0.22, 0, 1) * Math.PI);
-              bt.userData.teat.scale.y = 1 - 0.1 * squeeze;
+              bt.userData.squeeze(1 - 0.12 * squeeze);
               // a long, soft curve from the top of the teat to just above the mouth
               P0.set(ca * 2.7, 1.9, sa * 2.7); ring.localToWorld(P0);
               P3.set(ca * 0.2, mouthY + 0.4, sa * 0.2);
@@ -1408,7 +1287,7 @@
             thread.update(dt, 0.2, 0.0);
             const lvTarget = p > 0.7 ? 0.97 : (landed / N) * 0.97;
             lvlS += (lvTarget - lvlS) * (1 - Math.exp(-6 * dt));
-            flask.setLevel(lvlS); flask.setTint(lvlS / 0.97);
+            flask.setLevel(lvlS);
             // the glass itself forms while it fills
             flask.setBuild(0.12 + 0.88 * smooth((p - 0.2) / 0.44));
             ripples.forEach((r) => {
@@ -1416,15 +1295,16 @@
               r.t += dt; const k = r.t / 1.4, sc2 = 0.07 + k * 0.6;
               r.m.visible = true; r.m.scale.set(sc2, sc2, sc2); r.m.material.opacity = 0.55 * (1 - k) * (1 - k);
             });
-            const rw = S.view.w * S.renderer.getPixelRatio(), rh = S.view.h * S.renderer.getPixelRatio();
-            [flask.liquid.material.uniforms, mk.liq.uniforms].forEach((U2) => { U2.uUse.value = 2; U2.uT.value = t; U2.uRes.value.set(rw, rh); });
-
             // cap closes at the end
             const capE = smooth((p - 0.72) / 0.14);
-            flask.cap.visible = p > 0.7; flask.cap.position.y = (1 - capE) * 2.6;
-            const open = p > 0.7 && capE < 0.98;
+            const isOpen = capE < 0.99;
+            flask.cap.visible = isOpen && p > 0.7; flask.cap.position.y = (1 - capE) * 2.6;
             flask.group.scale.setScalar(1.25 + 0.08 * smooth((p - 0.7) / 0.25));
-            flask.group.rotation.y = lerp(-0.2, -0.55, smooth((p - 0.6) / 0.3)) + (reduce ? 0 : Math.sin(t * 0.4) * 0.06);
+            // (the open bottle is pictured from one angle, so it only turns once the pump is on)
+            const turn = smooth((p - 0.86) / 0.12);
+            flask.group.rotation.y = lerp(-0.2, -0.55, turn) + (reduce ? 0 : Math.sin(t * 0.4) * 0.06 * turn);
+            flask.draw(isOpen);
+            mk.draw(Math.atan2(S.camera.position.y - 1, S.camera.position.z) * 180 / Math.PI);
 
             // spray at the very end
             const spraying = p > 0.88;
