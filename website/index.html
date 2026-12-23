@@ -802,7 +802,7 @@
         return s;
       }
 
-      const CLOSED = [], OPEN = [], PUMP = [picture('pump.webp')];
+      const CLOSED = [], OPEN = [], PUMP = [picture('pump.webp')], PRINT = [picture('print.webp')];
       for (let i = 0; i < 45; i++) CLOSED.push(picture('closed_' + two(i) + '.webp'));   // turned -54° … +12°
       for (let i = 0; i < 40; i++) OPEN.push(picture('open_' + two(i) + '.webp'));       // empty … full
 
@@ -815,12 +815,14 @@
         const open = pictureSprite(openM, W, H, 0.5, 0.0743, 2);
         const cap = pictureSprite(pumpM, W, H, 0.5, 0.0743, 3);
         const nozzle = new THREE.Object3D(); nozzle.position.set(0, 10.5 * FLASK_U, 0.25);
-        group.add(closed, open, cap, nozzle);
+        // the lettering again, so the pump's tube passes behind it on the way in
+        const printM = pictureMaterial(), label = pictureSprite(printM, W, H, 0.5, 0.0743, 4);
+        group.add(closed, open, cap, label, nozzle);
         if (withShadow) group.add(contactShadow(1.9));
         let level = 0, build = 1;
         return {
           group, cap, nozzle,
-          load() { [CLOSED[28], CLOSED[10]].concat(CLOSED, filling ? OPEN.concat(PUMP) : []).forEach((i) => i.load()); },
+          load() { [CLOSED[28], CLOSED[10]].concat(CLOSED, filling ? OPEN.concat(PUMP, PRINT) : []).forEach((i) => i.load()); },
           setLevel(t) { level = t; },
           setBuild(b) { build = clamp(b, 0, 1); },
           // call once per frame, after the rotation is set; isOpen shows the neck without the pump
@@ -830,6 +832,8 @@
             if (isOpen) openM.opacity = setPicture(openM, OPEN, level / 0.97 * (OPEN.length - 1)) ? 0.25 + 0.75 * build : 0;
             else closedM.opacity = setPicture(closedM, CLOSED, (deg + 54) / 1.5) ? 1 : 0;
             pumpM.opacity = isOpen && setPicture(pumpM, PUMP, 0) ? 1 : 0;
+            label.visible = !!isOpen && cap.visible;
+            if (label.visible) printM.opacity = setPicture(printM, PRINT, 0) ? 1 : 0;
           },
           sprayOrigin(v) { return nozzle.getWorldPosition(v); },
           sprayDir(v) { return v.set(0, 0.04, 1).applyQuaternion(group.getWorldQuaternion(new THREE.Quaternion())); }
@@ -1187,30 +1191,43 @@
         side.position.y = -0.1;
         disc.add(side, top); S.scene.add(disc);
         const N = 20, ring = new THREE.Group(), mk = makeDroppers(), bottles = [], drops = [];
-        // a realistic drop: round belly below, tapering to a point above
-        const dropGeo = lathe([[0.001, -0.1], [0.05, -0.085], [0.088, -0.03], [0.095, 0.03], [0.075, 0.1], [0.04, 0.19], [0.012, 0.26], [0.001, 0.29]], 18);
-        const thread = new Mist(S.scene, 500, 0.13, 0xe2a24e, sprite); thread.k = 0.22;   // a faint glowing thread behind each drop
-        const dropMat = new THREE.MeshPhysicalMaterial({ color: 0xd8922e, roughness: 0.12, metalness: 0, clearcoat: 1, clearcoatRoughness: 0.1, emissive: 0x5a2a05, emissiveIntensity: 0.8, envMap: S.env, envMapIntensity: 0.7 });
+        // flying perfume: one Blender-rendered drop, stretched and turned by how it moves
+        const dropImg = picture('drop.webp'), dropTex = new THREE.Texture(dropImg);
+        dropTex.encoding = THREE.sRGBEncoding; dropTex.generateMipmaps = true; dropTex.minFilter = THREE.LinearMipmapLinearFilter;
+        dropImg.onload = () => { dropTex.needsUpdate = true; };
+        const DROP_FILL = 2.8 / 2;   // picture width / drop width
+        const bead = () => {
+          const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: dropTex, transparent: true, depthWrite: false, toneMapped: false }));
+          s.visible = false; s.renderOrder = 5; S.scene.add(s); return s;
+        };
+        const pA = new THREE.Vector3(), pB = new THREE.Vector3();
+        // puts a bead at pos, d wide, drawn out by `long` along the direction it travels
+        const place = (s, pos, d, long, next) => {
+          s.visible = true; s.position.copy(pos);
+          let turn = 0;
+          if (next) {
+            pA.copy(pos).project(S.camera); pB.copy(next).project(S.camera);
+            const dx = (pB.x - pA.x) * S.camera.aspect, dy = pB.y - pA.y;
+            if (dx * dx + dy * dy > 1e-10) turn = Math.atan2(dy, dx) - Math.PI / 2;
+          }
+          s.material.rotation = turn;
+          const k = Math.sqrt(1 + long);
+          s.scale.set(d * DROP_FILL / k, d * DROP_FILL * k * k / k, 1);
+        };
+        const tails = [];
         for (let i = 0; i < N; i++) {
           const a = (i / N) * Math.PI * 2;
           const b = mk(); b.position.set(Math.cos(a) * 2.7, 0, Math.sin(a) * 2.7); b.scale.setScalar(0.72);
           ring.add(b); bottles.push({ b, a });
-          const d = new THREE.Mesh(dropGeo, dropMat); d.visible = false; S.scene.add(d); drops.push(d);
-        }
-        // ripples on the surface where a drop lands
-        const ripGeo = new THREE.RingGeometry(0.9, 1, 64), ripples = [];
-        for (let k = 0; k < 8; k++) {
-          const m = new THREE.Mesh(ripGeo, new THREE.MeshBasicMaterial({ color: 0xf0c070, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide, ...ADD_BLEND }));
-          m.rotation.x = -Math.PI / 2; m.visible = false; m.renderOrder = 4; S.scene.add(m); ripples.push({ m, t: 9 });
+          drops.push(bead()); tails.push([bead(), bead()]);
         }
         S.scene.add(ring);
         // fetch the pictures once the page itself is in
-        const fetchAll = () => { wheelImg.load(); mk.load(); flask.load(); };
+        const fetchAll = () => { wheelImg.load(); dropImg.load(); mk.load(); flask.load(); };
         if (document.readyState === 'complete') fetchAll(); else window.addEventListener('load', fetchAll);
         const spray = new Mist(S.scene, 1500, 0.1, 0xf2e8d6, sprite); spray.k = 0.15;
         const spray2 = new Mist(S.scene, 220, 0.55, 0xf0e2c4, sprite); spray2.k = 0.03;
-        let p = 0, target = 0, sprayT = 0, nextBurst = 0, wasSpray = false, lastStage = -1, lvlS = 0, rp = 0;
-        const imp = new Array(N).fill(false);
+        let p = 0, target = 0, sprayT = 0, nextBurst = 0, wasSpray = false, lastStage = -1, lvlS = 0;
         const qRing = new THREE.Quaternion(), qRingInv = new THREE.Quaternion(), qHover = new THREE.Quaternion(), qHoverL = new THREE.Quaternion(), qId = new THREE.Quaternion();
         const Yax = new THREE.Vector3(0, 1, 0), tipW = new THREE.Vector3(), dirW = new THREE.Vector3(), hoverW = new THREE.Vector3(), hoverL = new THREE.Vector3(), startL = new THREE.Vector3();
         const P0 = new THREE.Vector3(), P1 = new THREE.Vector3(), P2 = new THREE.Vector3(), P3 = new THREE.Vector3(), Pq = new THREE.Vector3(), Pn = new THREE.Vector3();
@@ -1248,7 +1265,9 @@
             flask.group.scale.setScalar(1.25 + 0.08 * smooth((p - 0.7) / 0.25));
             ring.updateMatrixWorld(true); flask.group.updateMatrixWorld(true);
             const gsc = flask.group.scale.x;
-            const surfY = (0.23 + 2.11 * lvlS) * gsc, mouthY = 2.81 * gsc;
+            const up = vA.set(0, 1, 0).applyQuaternion(S.camera.quaternion);
+            const base = flask.group.getWorldPosition(vB);
+            const surface = (0.22 + 2.07 * lvlS) * gsc, mouth = 2.75 * gsc;   // heights inside the picture
             let landed = 0;
             for (let i = 0; i < N; i++) {
               const a = bottles[i].a, q = clamp((p - (0.26 + i * 0.0165)) / 0.09, 0, 1), bt = bottles[i].b, d = drops[i];
@@ -1258,43 +1277,44 @@
               bt.userData.squeeze(1 - 0.12 * squeeze);
               // a long, soft curve from the top of the teat to just above the mouth
               P0.set(ca * 2.7, 1.9, sa * 2.7); ring.localToWorld(P0);
-              P3.set(ca * 0.2, mouthY + 0.4, sa * 0.2);
+              P3.copy(base).addScaledVector(up, mouth + 0.45);       // straight above the neck
               P1.set(P0.x - ca * 0.9, P0.y + 2.0, P0.z - sa * 0.9);
-              P2.set(P3.x + ca * 1.0, P3.y + 1.5, P3.z + sa * 1.0);
+              P2.copy(P3).addScaledVector(up, 1.3); P2.x += ca * 0.3; P2.z += sa * 0.3;   // comes in from above
+              const tail = tails[i];
+              tail[0].visible = tail[1].visible = false;
               if (q > 0.08 && q < 0.76 && ring.visible) {
-                d.visible = true;
+                const wob = reduce ? 0 : Math.sin(t * 17 + i * 2.1);
                 if (q < 0.3) {                          // swells at the teat
                   const form = smooth((q - 0.08) / 0.22);
-                  d.position.copy(P0); d.position.y += 0.04 * form; d.scale.setScalar(0.7 * form); d.quaternion.copy(qId);
-                } else if (q < 0.62) {                  // drifts across along the curve, belly first
+                  Pq.copy(P0); Pq.y += 0.1 * form;
+                  place(d, Pq, 0.3 * form, 0.22 * form);
+                } else if (q < 0.62) {                  // flies along the curve, trembling, two beads trailing
                   const tt = smooth((q - 0.3) / 0.32);
-                  bez(tt, Pq); bez(Math.min(1, tt + 0.03), Pn); Pn.sub(Pq);
-                  if (Pn.lengthSq() < 1e-8) Pn.set(0, -1, 0);
-                  d.position.copy(Pq); d.scale.set(0.7, 0.7 + 0.5 * Math.min(1, Pn.length() * 8), 0.7);
-                  d.quaternion.setFromUnitVectors(Yax, Pn.normalize().negate());
-                  if (!reduce) thread.emit(Pq, vB.set(0, 0.02, 0), 1, 0.05, 0.05, 0.7);
-                } else {                                 // lets go and falls, stretching as it speeds up
+                  bez(tt, Pq); bez(Math.min(1, tt + 0.03), Pn);
+                  const speed = Math.min(1, Pq.distanceTo(Pn) * 8);
+                  place(d, Pq, 0.3, 0.1 + 0.3 * speed + 0.09 * wob, Pn);
+                  [[0.07, 0.115], [0.13, 0.07]].forEach(([lag, size], k) => {
+                    const u = tt - lag;
+                    if (u <= 0 || tt > 0.97) return;
+                    bez(u, Pq); bez(Math.min(1, u + 0.03), Pn);
+                    place(tail[k], Pq, size, 0.3 * speed, Pn);
+                  });
+                } else {                                 // lets go, drops down the neck and joins the perfume
                   const tau = clamp((q - 0.62) / 0.14, 0, 1);
-                  d.position.set(P3.x, lerp(P3.y, surfY + 0.05, tau * tau), P3.z); d.scale.set(0.8, 0.8 + 0.9 * tau, 0.8); d.quaternion.copy(qId);
-                  if (!reduce) thread.emit(d.position, vB.set(0, 0.02, 0), 1, 0.04, 0.05, 0.5);
+                  const h = lerp(mouth + 0.45, surface, tau * tau);
+                  Pq.copy(base).addScaledVector(up, h); Pn.copy(Pq).addScaledVector(up, -0.1);
+                  const slim = smooth((mouth + 0.45 - h) / 0.45);        // narrows to fit the neck
+                  const merge = 1 - smooth((tau - 0.9) / 0.1);
+                  place(d, Pq, lerp(0.28, 0.17, slim) * merge, 0.1 + 0.8 * tau, Pn);
                 }
               } else d.visible = false;
-              if (q >= 0.76) {
-                landed++;
-                if (!imp[i] && p < 0.74) { imp[i] = true; const r = ripples[rp++ % ripples.length]; r.t = 0; r.m.position.set(P3.x, surfY + 0.012, P3.z); }
-              } else if (q < 0.3) imp[i] = false;
+              if (q >= 0.76) landed++;
             }
-            thread.update(dt, 0.2, 0.0);
             const lvTarget = p > 0.7 ? 0.97 : (landed / N) * 0.97;
             lvlS += (lvTarget - lvlS) * (1 - Math.exp(-6 * dt));
             flask.setLevel(lvlS);
             // the glass itself forms while it fills
             flask.setBuild(0.12 + 0.88 * smooth((p - 0.2) / 0.44));
-            ripples.forEach((r) => {
-              if (r.t >= 1.4) { r.m.visible = false; return; }
-              r.t += dt; const k = r.t / 1.4, sc2 = 0.07 + k * 0.6;
-              r.m.visible = true; r.m.scale.set(sc2, sc2, sc2); r.m.material.opacity = 0.55 * (1 - k) * (1 - k);
-            });
             // cap closes at the end
             const capE = smooth((p - 0.72) / 0.14);
             const isOpen = capE < 0.99;
